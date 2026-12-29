@@ -1443,15 +1443,19 @@ const swarmPts = new THREE.Points(
 aboveGroup.add(swarmPts);
 
 let revealProgress = 0, revealTarget = 0, hasPortrait = false;
+let currentPortraitUrl = null;
 function loadActivePortrait(data) {
   if (data.caption) captionEl.textContent = data.caption;
   if (!data.has_photo || !data.url) {
+    currentPortraitUrl = null;
     hasPortrait = false;
     portraitUniforms.uHasPortrait.value = 0.0;
     portraitUniforms.uPortraitAlpha.value = 0.0;
-    emptyBadge.hidden = false;
+    emptyBadge.hidden = dived;
     return;
   }
+  if (data.url === currentPortraitUrl && hasPortrait) return;
+  currentPortraitUrl = data.url;
   emptyBadge.hidden = true;
   const tl = new THREE.TextureLoader();
   tl.setCrossOrigin("anonymous");
@@ -1759,23 +1763,34 @@ if (window.VALLEY_STATIC) {
     }
 
     // 2) Permanent published portrait from repo (./portrait.json — works on every phone!)
-    try {
-      const res = await fetch(`./portrait.json?t=${Date.now()}`, { cache: "no-store" });
-      if (res.ok) {
-        const pub = await res.json();
-        if (pub && pub.has_photo && pub.url) {
-          loadActivePortrait({
-            has_photo: true,
-            url: pub.url,
-            caption: urlCap || pub.caption || window.VALLEY_INIT?.caption,
-          });
-          return;
+    const checkPublishedJson = async () => {
+      try {
+        const res = await fetch(`./portrait.json?t=${Date.now()}`, { cache: "no-store" });
+        if (res.ok) {
+          const pub = await res.json();
+          if (pub && pub.has_photo && pub.url) {
+            loadActivePortrait({
+              has_photo: true,
+              url: pub.url,
+              caption: urlCap || pub.caption || window.VALLEY_INIT?.caption,
+            });
+            return true;
+          }
+          if (pub && pub.has_photo === false) {
+            if (pub.caption && !urlCap) captionEl.textContent = pub.caption;
+            if (currentPortraitUrl && currentPortraitUrl.startsWith("./")) {
+              loadActivePortrait({ has_photo: false, url: null, caption: pub.caption });
+            }
+          }
         }
-        if (pub && pub.caption && !urlCap) {
-          captionEl.textContent = pub.caption;
-        }
-      }
-    } catch {}
+      } catch {}
+      return false;
+    };
+
+    const foundPub = await checkPublishedJson();
+    // Auto-check every 20s so when the owner replaces the photo, open phones update automatically!
+    setInterval(checkPublishedJson, 20000);
+    if (foundPub) return;
 
     // 3) Local browser preview fallback (IndexedDB from admin.html)
     try {
@@ -1788,12 +1803,16 @@ if (window.VALLEY_STATIC) {
     } catch {}
   })();
 } else {
-  fetch("./api/portrait.php", { cache: "no-store" })
-    .then((r) => (r.ok ? r.json() : null))
-    .then((data) => {
-      if (data && data.url !== window.VALLEY_INIT?.url) loadActivePortrait(data);
-    })
-    .catch(() => {});
+  const pollPhp = () =>
+    fetch(`./api/portrait.php?t=${Date.now()}`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data) loadActivePortrait(data);
+      })
+      .catch(() => {});
+  pollPhp();
+  // Auto-check every 15s so replacing a photo in admin.php updates open phones live!
+  setInterval(pollPhp, 15000);
 }
 
 applyTod(tod);
