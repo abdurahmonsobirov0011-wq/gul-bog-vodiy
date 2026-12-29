@@ -21,6 +21,22 @@
   <canvas id="scene"></canvas>
   <audio id="bg-audio" src="./assets/garden_audio.mp3" loop preload="auto"></audio>
 
+  <!-- Poetic Uzbek Intro Curtain (shows before entering the flower garden) -->
+  <div id="intro-screen" class="intro-screen" role="dialog" aria-label="Kirish">
+    <div class="intro-card">
+      <div class="intro-glow"></div>
+      <h1 class="intro-line1">u gullarni yaxshi ko‘radi...</h1>
+      <p class="intro-line2">shuning uchun men unga<br />hech qachon so‘lmaydigan bog‘ni tayyorladim</p>
+      <button type="button" id="btn-enter-garden" class="intro-enter">
+        <span>Bog‘ga kirish</span>
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12h14"></path>
+          <path d="M13 5l7 7-7 7"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+
   <!-- Loading Veil -->
   <div id="loader" class="loader">
     <div class="loader-inner">

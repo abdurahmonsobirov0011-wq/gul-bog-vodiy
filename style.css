@@ -44,6 +44,109 @@ body.plant-mode #scene {
   cursor: crosshair;
 }
 
+/* Poetic Uzbek intro screen before entering the garden */
+.intro-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 28px 22px;
+  text-align: center;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(235, 168, 128, 0.24) 0%, transparent 48%),
+    radial-gradient(circle at 50% 58%, rgba(214, 118, 158, 0.20) 0%, transparent 55%),
+    linear-gradient(175deg, rgba(28, 19, 30, 0.90) 0%, rgba(20, 14, 24, 0.92) 100%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition: opacity 1.15s ease, visibility 1.15s ease;
+  cursor: pointer;
+}
+
+.intro-screen.dismissed {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.intro-card {
+  max-width: 680px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.intro-glow {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff3e8 0%, #f7a7c1 42%, rgba(247, 167, 193, 0) 76%);
+  box-shadow: 0 0 42px rgba(255, 182, 206, 0.72);
+  margin-bottom: 6px;
+  animation: pulseBloom 2.2s ease-in-out infinite;
+}
+
+.intro-line1 {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 500;
+  font-size: clamp(30px, 6vw, 54px);
+  line-height: 1.08;
+  letter-spacing: 0.01em;
+  color: #fffaf6;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transform: translateY(12px);
+  animation: introReveal 1.1s ease 0.2s forwards;
+}
+
+.intro-line2 {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(19px, 3.2vw, 30px);
+  line-height: 1.32;
+  color: rgba(255, 240, 234, 0.92);
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.42);
+  opacity: 0;
+  transform: translateY(12px);
+  animation: introReveal 1.2s ease 1.1s forwards;
+}
+
+.intro-enter {
+  margin-top: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 214, 228, 0.48);
+  background: rgba(255, 174, 204, 0.22);
+  color: #fff6f9;
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(10px);
+  animation: introReveal 1s ease 1.9s forwards;
+  transition: background 0.22s ease, border-color 0.22s ease, transform 0.16s ease;
+}
+
+.intro-enter:hover {
+  background: rgba(255, 174, 204, 0.36);
+  border-color: rgba(255, 230, 240, 0.78);
+}
+
+.intro-enter:active {
+  transform: scale(0.96);
+}
+
+@keyframes introReveal {
+  to { opacity: 1; transform: translateY(0); }
+}
+
 /* Loading veil */
 .loader {
   position: fixed;

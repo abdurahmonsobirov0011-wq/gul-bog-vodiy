@@ -97,6 +97,28 @@ function terrainHeight(x, z) {
 // ---------------------------------------------------------------------------
 const canvas = document.getElementById("scene");
 const loaderEl = document.getElementById("loader");
+const introScreenEl = document.getElementById("intro-screen");
+const btnEnterGarden = document.getElementById("btn-enter-garden");
+
+let gardenEntered = false;
+let introAutoTimer = null;
+function enterGarden(e) {
+  if (gardenEntered) return;
+  if (e && e.stopPropagation) e.stopPropagation();
+  gardenEntered = true;
+  clearTimeout(introAutoTimer);
+  if (introScreenEl) introScreenEl.classList.add("dismissed");
+  if (!userMutedAudio && bgAudio && bgAudio.paused) startBgAudio();
+}
+if (introScreenEl) {
+  introScreenEl.addEventListener("click", enterGarden);
+  introScreenEl.addEventListener("touchstart", enterGarden, { passive: true });
+}
+if (btnEnterGarden) {
+  btnEnterGarden.addEventListener("click", enterGarden);
+}
+// Softly open the garden automatically after reading the poetic line (~5.2s)
+introAutoTimer = setTimeout(enterGarden, 5200);
 const clockTimeEl = document.getElementById("clock-time");
 const iconSunEl = document.getElementById("icon-sun");
 const iconMoonEl = document.getElementById("icon-moon");
