@@ -120,15 +120,6 @@ if (is_admin_logged_in() && $_SERVER['REQUEST_METHOD'] === 'POST') {
         $cap = substr(trim((string)($_POST['caption'] ?? '')), 0, 120);
         set_setting('caption', $cap === '' ? DEFAULT_CAPTION : $cap);
         $flash = 'Izoh matni yangilandi!';
-    } elseif ($action === 'change_password') {
-        $newPass = (string)($_POST['new_password'] ?? '');
-        if (strlen($newPass) < 4) {
-            $flash = 'Yangi parol kamida 4 ta belgidan iborat bo‘lsin.';
-            $flashType = 'err';
-        } else {
-            set_setting('admin_pass_hash', password_hash($newPass, PASSWORD_DEFAULT));
-            $flash = 'Admin paroli muvaffaqiyatli o‘zgartirildi!';
-        }
     }
 }
 
@@ -441,20 +432,6 @@ $token = csrf_token();
             <?php endforeach; ?>
           </div>
         <?php endif; ?>
-      </div>
-
-      <!-- Password Change -->
-      <div class="card">
-        <h2>Admin parolini o‘zgartirish</h2>
-        <form method="post" style="display:flex;flex-wrap:wrap;gap:10px;align-items:end;max-width:480px">
-          <input type="hidden" name="csrf" value="<?= h($token) ?>" />
-          <input type="hidden" name="action" value="change_password" />
-          <div style="flex:1;min-width:200px">
-            <label class="field" for="new_password" style="margin-top:0">Yangi parol</label>
-            <input id="new_password" name="new_password" type="password" minlength="4" placeholder="Kamida 4 ta belgi" required />
-          </div>
-          <button type="submit" class="btn">Yangilash</button>
-        </form>
       </div>
     <?php endif; ?>
   </div>

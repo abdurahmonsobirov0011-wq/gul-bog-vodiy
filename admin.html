@@ -226,17 +226,6 @@
         <h2 id="gallery-title">Yuklangan suratlar (0 ta)</h2>
         <div id="gallery" class="gallery"></div>
       </div>
-
-      <div class="card">
-        <h2>Admin parolini o‘zgartirish</h2>
-        <form id="pw-form" style="display:flex;flex-wrap:wrap;gap:10px;align-items:end;max-width:480px">
-          <div style="flex:1;min-width:200px">
-            <label class="field" for="new_password" style="margin-top:0">Yangi parol</label>
-            <input id="new_password" type="password" minlength="4" placeholder="Kamida 4 ta belgi" required />
-          </div>
-          <button type="submit" class="btn">Yangilash</button>
-        </form>
-      </div>
     </div>
   </div>
 
@@ -244,7 +233,6 @@
     import {
       verifyAdminPassword,
       setSetting,
-      sha256Hex,
       listPortraits,
       getActivePortrait,
       addAndActivatePortrait,
@@ -407,15 +395,6 @@
       await setSetting("caption", val);
       showFlash("Yozuv yangilandi!");
       renderDashboard();
-    });
-
-    document.getElementById("pw-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const np = document.getElementById("new_password").value;
-      if (np.length < 4) return showFlash("Yangi parol kamida 4 ta belgidan iborat bo‘lsin.", true);
-      await setSetting("admin_pass_hash", await sha256Hex(np));
-      document.getElementById("new_password").value = "";
-      showFlash("Admin paroli yangilandi!");
     });
 
     setAuthed(sessionStorage.getItem(AUTH_KEY) === "1");
