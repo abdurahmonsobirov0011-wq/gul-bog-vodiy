@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Admin Panel — Vodiy Suratlari</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg1: #1c1324;
+      --bg2: #341d34;
+      --card: rgba(255, 245, 250, 0.065);
+      --border: rgba(255, 210, 228, 0.18);
+      --text: #fff7fa;
+      --muted: rgba(255, 232, 242, 0.68);
+      --pink-bg: rgba(244, 154, 185, 0.22);
+      --gold: #ffcf82;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 20% 10%, rgba(255, 168, 120, 0.18), transparent 45%),
+        radial-gradient(circle at 80% 25%, rgba(210, 120, 190, 0.22), transparent 48%),
+        linear-gradient(160deg, var(--bg1) 0%, var(--bg2) 55%, #16111e 100%);
+      padding: 24px 16px calc(64px + env(safe-area-inset-bottom));
+    }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 14px; margin-bottom: 24px;
+    }
+    .brand h1 {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(26px, 3.2vw, 36px); font-weight: 600;
+    }
+    .brand p { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn, button.btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 15px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--card);
+      color: var(--text); text-decoration: none; font-size: 13px; font-weight: 500;
+      cursor: pointer; transition: background 0.18s, border-color 0.18s, transform 0.12s;
+    }
+    .btn:hover { background: rgba(255, 230, 240, 0.14); border-color: rgba(255, 200, 224, 0.42); }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: var(--pink-bg); border-color: rgba(255, 188, 214, 0.56); color: #fff4f8;
+    }
+    .btn-primary:hover { background: rgba(244, 154, 185, 0.36); }
+    .btn-danger {
+      background: rgba(255, 100, 125, 0.14); border-color: rgba(255, 120, 145, 0.36); color: #ffc8d1;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border-radius: 20px; padding: 20px; margin-bottom: 18px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.28);
+    }
+    .card h2 {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 24px; font-weight: 600; margin-bottom: 12px;
+    }
+    .flash {
+      padding: 11px 16px; border-radius: 14px; margin-bottom: 18px;
+      font-size: 13.5px; border: 1px solid rgba(130, 235, 190, 0.38);
+      background: rgba(56, 178, 126, 0.18); color: #d6ffea;
+    }
+    .flash.err {
+      border-color: rgba(255, 125, 145, 0.48);
+      background: rgba(220, 72, 96, 0.2); color: #ffd9df;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; }
+    .dropzone {
+      border: 1.5px dashed rgba(255, 200, 224, 0.45);
+      border-radius: 16px; padding: 26px 18px; text-align: center;
+      background: rgba(255, 255, 255, 0.03);
+      cursor: pointer; display: block;
+    }
+    .dropzone:hover, .dropzone.drag {
+      border-color: var(--gold); background: rgba(255, 207, 130, 0.08);
+    }
+    .dropzone input[type="file"] { display: none; }
+    .dz-title { font-size: 15px; font-weight: 500; margin-bottom: 4px; }
+    .dz-sub { font-size: 12px; color: var(--muted); }
+    #preview-local {
+      max-width: 100%; max-height: 220px; border-radius: 12px;
+      margin: 12px auto 0; display: none; object-fit: cover;
+      border: 1px solid rgba(255, 220, 232, 0.3);
+    }
+    label.field { display: block; font-size: 12px; color: var(--muted); margin: 14px 0 6px; }
+    input[type="text"], input[type="password"] {
+      width: 100%; padding: 10px 13px; border-radius: 12px;
+      border: 1px solid var(--border); background: rgba(0, 0, 0, 0.26);
+      color: var(--text); font-size: 15px; outline: none;
+    }
+    .active-preview {
+      aspect-ratio: 4/3; border-radius: 16px; overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(255, 198, 135, 0.24), transparent 55%),
+        linear-gradient(180deg, #4b2b4a 0%, #24192d 100%);
+      border: 1px solid var(--border);
+      display: grid; place-items: center; position: relative;
+    }
+    .active-preview img {
+      width: 100%; height: 100%; object-fit: cover;
+      mask-image: radial-gradient(ellipse 68% 72% at 50% 48%, #000 55%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 68% 72% at 50% 48%, #000 55%, transparent 100%);
+    }
+    .empty-slot { text-align: center; padding: 20px; color: var(--muted); font-size: 13px; }
+    .empty-slot strong { display: block; color: var(--text); font-size: 15px; margin-bottom: 4px; }
+    .cap-preview {
+      position: absolute; bottom: 10px; left: 12px; right: 12px; text-align: center;
+      font-family: "Cormorant Garamond", Georgia, serif; font-style: italic;
+      font-size: 16px; color: rgba(255, 248, 242, 0.92);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+    }
+    .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 14px; }
+    .g-item {
+      border-radius: 14px; overflow: hidden; border: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.22); display: flex; flex-direction: column;
+    }
+    .g-item.is-active { border-color: var(--gold); box-shadow: 0 0 20px rgba(255, 207, 130, 0.22); }
+    .g-item img { width: 100%; height: 150px; object-fit: cover; }
+    .g-meta { padding: 9px 10px; font-size: 11.5px; color: var(--muted); flex: 1; }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      background: rgba(255, 207, 130, 0.22); color: var(--gold);
+      font-size: 10.5px; font-weight: 600; margin-bottom: 4px;
+    }
+    .g-actions { display: flex; gap: 6px; padding: 0 10px 10px; }
+    .g-actions button { flex: 1; padding: 6px 8px; font-size: 11.5px; }
+    .login-box { max-width: 400px; margin: 72px auto; }
+    .row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .note { font-size: 12px; color: var(--muted); margin-top: 10px; line-height: 1.45; }
+    [hidden] { display: none !important; }
+    @media (max-width: 760px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      body { padding: 16px 12px calc(48px + env(safe-area-inset-bottom)); }
+      .card { padding: 16px 14px; border-radius: 16px; }
+      input[type="text"], input[type="password"] { font-size: 16px; }
+      .gallery { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+      .nav-links { width: 100%; }
+      .nav-links .btn { flex: 1; padding: 8px 10px; font-size: 12.5px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1>Vodiy Admin Paneli</h1>
+        <p>Qizning rasmi va vodiy yozuvini boshqarish</p>
+      </div>
+      <div class="nav-links">
+        <a class="btn" href="index.html">Gul bog‘i</a>
+        <a class="btn btn-primary" href="valley.html">Vodiyni ko‘rish →</a>
+        <button id="btn-logout" class="btn" hidden>Chiqish</button>
+      </div>
+    </header>
+
+    <div id="flash" class="flash" hidden></div>
+
+    <!-- Login View -->
+    <div id="login-view" class="card login-box">
+      <h2>Kirish</h2>
+      <form id="login-form">
+        <label class="field" for="password">Admin paroli</label>
+        <input id="password" type="password" placeholder="Parolni kiriting" required autofocus />
+        <div class="row-actions">
+          <button type="submit" class="btn btn-primary" style="width:100%">Kirish</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Dashboard View -->
+    <div id="dash-view" hidden>
+      <div class="grid-2">
+        <div class="card">
+          <h2>Yangi surat yuklash</h2>
+          <form id="upload-form">
+            <label class="dropzone" id="dropzone">
+              <input id="photo-input" type="file" accept="image/jpeg,image/png,image/webp" required />
+              <div class="dz-title">Suratni shu yerga tashlang yoki tanlang</div>
+              <div class="dz-sub">JPG, PNG yoki WEBP · brauzerda xavfsiz saqlanadi</div>
+              <img id="preview-local" alt="Tanlangan surat" />
+            </label>
+            <label class="field" for="up-caption">Vodiy ostidagi yozuv</label>
+            <input id="up-caption" type="text" maxlength="120" />
+            <div class="row-actions">
+              <button type="submit" class="btn btn-primary">Yuklash va Vodiyda ko‘rsatish</button>
+            </div>
+          </form>
+          <p class="note">Eslatma: GitHub Pages statik bo‘lgani uchun surat shu qurilmadagi brauzer bazasida (IndexedDB) saqlanadi va sahifa yangilansa ham o‘chmaydi.</p>
+        </div>
+
+        <div class="card">
+          <h2>Hozir vodiyda ko‘rinayotgan surat</h2>
+          <div class="active-preview" id="active-preview">
+            <div class="empty-slot">
+              <strong>Rasm o‘rni bo‘sh</strong>
+              Chap tomondan istalgan surat yuklang.
+            </div>
+            <div class="cap-preview" id="cap-preview"></div>
+          </div>
+          <div class="row-actions">
+            <a class="btn btn-primary" href="valley.html">Vodiyda ochish</a>
+            <button type="button" id="btn-clear" class="btn" hidden>Bo‘sh qoldirish</button>
+          </div>
+          <form id="caption-form" style="margin-top:14px">
+            <label class="field" for="cap-only">Faqat yozuvni o‘zgartirish</label>
+            <div style="display:flex;gap:8px">
+              <input id="cap-only" type="text" maxlength="120" />
+              <button type="submit" class="btn">Saqlash</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 id="gallery-title">Yuklangan suratlar (0 ta)</h2>
+        <div id="gallery" class="gallery"></div>
+      </div>
+
+      <div class="card">
+        <h2>Admin parolini o‘zgartirish</h2>
+        <form id="pw-form" style="display:flex;flex-wrap:wrap;gap:10px;align-items:end;max-width:480px">
+          <div style="flex:1;min-width:200px">
+            <label class="field" for="new_password" style="margin-top:0">Yangi parol</label>
+            <input id="new_password" type="password" minlength="4" placeholder="Kamida 4 ta belgi" required />
+          </div>
+          <button type="submit" class="btn">Yangilash</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import {
+      verifyAdminPassword,
+      setSetting,
+      sha256Hex,
+      listPortraits,
+      getActivePortrait,
+      addAndActivatePortrait,
+      activatePortrait,
+      clearActivePortrait,
+      deletePortrait,
+    } from "./static-store.js";
+
+    const AUTH_KEY = "vodiy_admin_auth";
+    const flashEl = document.getElementById("flash");
+    const loginView = document.getElementById("login-view");
+    const dashView = document.getElementById("dash-view");
+    const btnLogout = document.getElementById("btn-logout");
+    const photoInput = document.getElementById("photo-input");
+    const previewLocal = document.getElementById("preview-local");
+    const dz = document.getElementById("dropzone");
+
+    function showFlash(msg, isErr = false) {
+      flashEl.textContent = msg;
+      flashEl.className = "flash" + (isErr ? " err" : "");
+      flashEl.hidden = false;
+    }
+
+    async function renderDashboard() {
+      const [active, photos] = await Promise.all([getActivePortrait(), listPortraits()]);
+      document.getElementById("up-caption").value = active.caption;
+      document.getElementById("cap-only").value = active.caption;
+      document.getElementById("cap-preview").textContent = active.caption;
+
+      const ap = document.getElementById("active-preview");
+      const oldImg = ap.querySelector("img");
+      const empty = ap.querySelector(".empty-slot");
+      if (active.has_photo) {
+        empty.hidden = true;
+        if (oldImg) {
+          oldImg.src = active.url;
+        } else {
+          const im = document.createElement("img");
+          im.src = active.url;
+          im.alt = "Faol surat";
+          ap.insertBefore(im, ap.firstChild);
+        }
+        document.getElementById("btn-clear").hidden = false;
+      } else {
+        if (oldImg) oldImg.remove();
+        empty.hidden = false;
+        document.getElementById("btn-clear").hidden = true;
+      }
+
+      document.getElementById("gallery-title").textContent = `Yuklangan suratlar (${photos.length} ta)`;
+      const gal = document.getElementById("gallery");
+      gal.innerHTML = "";
+      if (!photos.length) {
+        gal.innerHTML = '<p class="note">Hozircha surat yuklanmagan. Yuqoridagi forma orqali qo‘shing.</p>';
+        return;
+      }
+      for (const p of photos) {
+        const card = document.createElement("div");
+        card.className = "g-item" + (p.is_active ? " is-active" : "");
+        const img = document.createElement("img");
+        img.src = p.dataUrl;
+        img.alt = p.original_name;
+        const meta = document.createElement("div");
+        meta.className = "g-meta";
+        meta.innerHTML = `${p.is_active ? '<span class="badge">Faol</span><br/>' : ''}<div style="color:#fff;word-break:break-all"></div><div></div>`;
+        meta.querySelectorAll("div")[0].textContent = p.original_name;
+        meta.querySelectorAll("div")[1].textContent = p.created_at || "";
+
+        const acts = document.createElement("div");
+        acts.className = "g-actions";
+        if (!p.is_active) {
+          const bSel = document.createElement("button");
+          bSel.className = "btn btn-primary";
+          bSel.textContent = "Tanlash";
+          bSel.onclick = async () => {
+            await activatePortrait(p.id);
+            showFlash("Tanlangan surat vodiy sahifasiga qo‘yildi!");
+            renderDashboard();
+          };
+          acts.appendChild(bSel);
+        }
+        const bDel = document.createElement("button");
+        bDel.className = "btn btn-danger";
+        bDel.textContent = "O‘chirish";
+        bDel.onclick = async () => {
+          if (!confirm("Bu suratni o‘chirasizmi?")) return;
+          await deletePortrait(p.id);
+          showFlash("Surat o‘chirildi.");
+          renderDashboard();
+        };
+        acts.appendChild(bDel);
+
+        card.appendChild(img);
+        card.appendChild(meta);
+        card.appendChild(acts);
+        gal.appendChild(card);
+      }
+    }
+
+    function setAuthed(on) {
+      loginView.hidden = on;
+      dashView.hidden = !on;
+      btnLogout.hidden = !on;
+      if (on) renderDashboard();
+    }
+
+    document.getElementById("login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const pw = document.getElementById("password").value;
+      const ok = await verifyAdminPassword(pw);
+      if (ok) {
+        sessionStorage.setItem(AUTH_KEY, "1");
+        flashEl.hidden = true;
+        setAuthed(true);
+      } else {
+        showFlash("Parol noto‘g‘ri. Qaytadan urinib ko‘ring.", true);
+      }
+    });
+
+    btnLogout.addEventListener("click", () => {
+      sessionStorage.removeItem(AUTH_KEY);
+      setAuthed(false);
+    });
+
+    const showLocalPreview = (f) => {
+      if (!f || !f.type.startsWith("image/")) return;
+      previewLocal.src = URL.createObjectURL(f);
+      previewLocal.style.display = "block";
+    };
+    photoInput.addEventListener("change", () => showLocalPreview(photoInput.files[0]));
+    ["dragenter", "dragover"].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add("drag"); }));
+    ["dragleave", "drop"].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.remove("drag"); }));
+    dz.addEventListener("drop", (e) => {
+      if (e.dataTransfer?.files?.length) {
+        photoInput.files = e.dataTransfer.files;
+        showLocalPreview(e.dataTransfer.files[0]);
+      }
+    });
+
+    document.getElementById("upload-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const f = photoInput.files[0];
+      if (!f) return showFlash("Iltimos, surat tanlang.", true);
+      await addAndActivatePortrait(f, document.getElementById("up-caption").value);
+      previewLocal.style.display = "none";
+      photoInput.value = "";
+      showFlash("Surat muvaffaqiyatli yuklandi va vodiy sahifasida faollashtirildi!");
+      renderDashboard();
+    });
+
+    document.getElementById("btn-clear").addEventListener("click", async () => {
+      await clearActivePortrait();
+      showFlash("Rasm o‘rni bo‘sh qoldirildi.");
+      renderDashboard();
+    });
+
+    document.getElementById("caption-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const val = document.getElementById("cap-only").value.trim() || "every light in this valley was waiting for you";
+      await setSetting("caption", val);
+      showFlash("Yozuv yangilandi!");
+      renderDashboard();
+    });
+
+    document.getElementById("pw-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const np = document.getElementById("new_password").value;
+      if (np.length < 4) return showFlash("Yangi parol kamida 4 ta belgidan iborat bo‘lsin.", true);
+      await setSetting("admin_pass_hash", await sha256Hex(np));
+      document.getElementById("new_password").value = "";
+      showFlash("Admin paroli yangilandi!");
+    });
+
+    setAuthed(sessionStorage.getItem(AUTH_KEY) === "1");
+  </script>
+</body>
+</html>
