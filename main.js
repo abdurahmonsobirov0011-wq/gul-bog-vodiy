@@ -1470,6 +1470,19 @@ async function init() {
     ]);
 
     computeFireflyTargets(msgInput.value.trim() || "for you");
+    // If opened with a customer order link (?id=...), load her custom sky message from Supabase
+    const orderId = new URLSearchParams(location.search).get("id");
+    if (orderId) {
+      import("./supabase-config.js")
+        .then((m) => m.fetchOrderBySlug(orderId))
+        .then((order) => {
+          if (order && order.sky_text) {
+            msgInput.value = order.sky_text;
+            computeFireflyTargets(order.sky_text);
+          }
+        })
+        .catch(() => {});
+    }
     scene.add(buildFlowerInstances(dayTex, nightTex));
     applyTimeOfDay(timeOfDay);
     loaderEl.classList.add("hidden");

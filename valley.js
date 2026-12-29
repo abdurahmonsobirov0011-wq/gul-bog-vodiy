@@ -1749,8 +1749,34 @@ if (window.VALLEY_INIT) loadActivePortrait(window.VALLEY_INIT);
 if (window.VALLEY_STATIC) {
   (async () => {
     const params = new URLSearchParams(location.search);
+    const orderId = params.get("id");
     const urlImg = params.get("img");
     const urlCap = params.get("cap");
+
+    // 0) Multi-customer Supabase order: ?id=123 (live cloud storage + auto-update!)
+    if (orderId) {
+      try {
+        const supa = await import("./supabase-config.js");
+        const pollOrder = async () => {
+          const order = await supa.fetchOrderBySlug(orderId);
+          if (order && order.image_url) {
+            // Bust cache smoothly when image is replaced under the same slug
+            const sep = order.image_url.includes("?") ? "&" : "?";
+            const versionedUrl = `${order.image_url}${sep}v=${encodeURIComponent(order.updated_at || "")}`;
+            loadActivePortrait({
+              has_photo: true,
+              url: versionedUrl,
+              caption: urlCap || order.caption || window.VALLEY_INIT?.caption,
+            });
+            return true;
+          }
+          return false;
+        };
+        const found = await pollOrder();
+        setInterval(pollOrder, 15000);
+        if (found) return;
+      } catch {}
+    }
 
     // 1) Instant share link: ?img=https://...&cap=...
     if (urlImg && /^https?:\/\//i.test(urlImg)) {

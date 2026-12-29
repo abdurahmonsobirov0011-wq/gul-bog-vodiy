@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Admin Panel — Vodiy Suratlari</title>
+  <title>Admin Panel — Zakazlar va Suratlar</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -14,9 +14,10 @@
       --card: rgba(255, 245, 250, 0.065);
       --border: rgba(255, 210, 228, 0.18);
       --text: #fff7fa;
-      --muted: rgba(255, 232, 242, 0.68);
-      --pink-bg: rgba(244, 154, 185, 0.22);
+      --muted: rgba(255, 232, 242, 0.70);
+      --pink-bg: rgba(244, 154, 185, 0.24);
       --gold: #ffcf82;
+      --ok: #9cf0c8;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -29,10 +30,10 @@
         linear-gradient(160deg, var(--bg1) 0%, var(--bg2) 55%, #16111e 100%);
       padding: 24px 16px calc(64px + env(safe-area-inset-bottom));
     }
-    .wrap { max-width: 980px; margin: 0 auto; }
+    .wrap { max-width: 1040px; margin: 0 auto; }
     header {
       display: flex; align-items: center; justify-content: space-between;
-      flex-wrap: wrap; gap: 14px; margin-bottom: 24px;
+      flex-wrap: wrap; gap: 14px; margin-bottom: 20px;
     }
     .brand h1 {
       font-family: "Cormorant Garamond", Georgia, serif;
@@ -46,16 +47,22 @@
       border: 1px solid var(--border); background: var(--card);
       color: var(--text); text-decoration: none; font-size: 13px; font-weight: 500;
       cursor: pointer; transition: background 0.18s, border-color 0.18s, transform 0.12s;
+      white-space: nowrap;
     }
     .btn:hover { background: rgba(255, 230, 240, 0.14); border-color: rgba(255, 200, 224, 0.42); }
     .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-primary {
-      background: var(--pink-bg); border-color: rgba(255, 188, 214, 0.56); color: #fff4f8;
+      background: var(--pink-bg); border-color: rgba(255, 188, 214, 0.58); color: #fff4f8;
     }
-    .btn-primary:hover { background: rgba(244, 154, 185, 0.36); }
+    .btn-primary:hover { background: rgba(244, 154, 185, 0.38); }
+    .btn-gold {
+      background: rgba(255, 200, 120, 0.22); border-color: rgba(255, 210, 145, 0.55); color: #fff7e6;
+    }
     .btn-danger {
       background: rgba(255, 100, 125, 0.14); border-color: rgba(255, 120, 145, 0.36); color: #ffc8d1;
     }
+    .btn-sm { padding: 6px 11px; font-size: 12px; }
     .card {
       background: var(--card); border: 1px solid var(--border);
       backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
@@ -64,10 +71,10 @@
     }
     .card h2 {
       font-family: "Cormorant Garamond", Georgia, serif;
-      font-size: 24px; font-weight: 600; margin-bottom: 12px;
+      font-size: 24px; font-weight: 600; margin-bottom: 10px;
     }
     .flash {
-      padding: 11px 16px; border-radius: 14px; margin-bottom: 18px;
+      padding: 11px 16px; border-radius: 14px; margin-bottom: 16px;
       font-size: 13.5px; border: 1px solid rgba(130, 235, 190, 0.38);
       background: rgba(56, 178, 126, 0.18); color: #d6ffea;
     }
@@ -75,76 +82,69 @@
       border-color: rgba(255, 125, 145, 0.48);
       background: rgba(220, 72, 96, 0.2); color: #ffd9df;
     }
-    .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; }
+    .grid-2 { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 18px; }
     .dropzone {
       border: 1.5px dashed rgba(255, 200, 224, 0.45);
-      border-radius: 16px; padding: 26px 18px; text-align: center;
+      border-radius: 16px; padding: 20px 16px; text-align: center;
       background: rgba(255, 255, 255, 0.03);
-      cursor: pointer; display: block;
+      cursor: pointer; display: block; margin-top: 12px;
     }
     .dropzone:hover, .dropzone.drag {
       border-color: var(--gold); background: rgba(255, 207, 130, 0.08);
     }
     .dropzone input[type="file"] { display: none; }
-    .dz-title { font-size: 15px; font-weight: 500; margin-bottom: 4px; }
+    .dz-title { font-size: 14px; font-weight: 500; margin-bottom: 3px; }
     .dz-sub { font-size: 12px; color: var(--muted); }
     #preview-local {
-      max-width: 100%; max-height: 220px; border-radius: 12px;
+      max-width: 100%; max-height: 200px; border-radius: 12px;
       margin: 12px auto 0; display: none; object-fit: cover;
       border: 1px solid rgba(255, 220, 232, 0.3);
     }
-    label.field { display: block; font-size: 12px; color: var(--muted); margin: 14px 0 6px; }
-    input[type="text"], input[type="password"] {
+    label.field { display: block; font-size: 12px; color: var(--muted); margin: 12px 0 5px; }
+    input[type="text"], input[type="password"], input[type="email"] {
       width: 100%; padding: 10px 13px; border-radius: 12px;
-      border: 1px solid var(--border); background: rgba(0, 0, 0, 0.26);
-      color: var(--text); font-size: 15px; outline: none;
+      border: 1px solid var(--border); background: rgba(0, 0, 0, 0.28);
+      color: var(--text); font-size: 14.5px; outline: none;
     }
-    .active-preview {
-      aspect-ratio: 4/3; border-radius: 16px; overflow: hidden;
-      background:
-        radial-gradient(circle at 50% 35%, rgba(255, 198, 135, 0.24), transparent 55%),
-        linear-gradient(180deg, #4b2b4a 0%, #24192d 100%);
-      border: 1px solid var(--border);
-      display: grid; place-items: center; position: relative;
-    }
-    .active-preview img {
-      width: 100%; height: 100%; object-fit: cover;
-      mask-image: radial-gradient(ellipse 68% 72% at 50% 48%, #000 55%, transparent 100%);
-      -webkit-mask-image: radial-gradient(ellipse 68% 72% at 50% 48%, #000 55%, transparent 100%);
-    }
-    .empty-slot { text-align: center; padding: 20px; color: var(--muted); font-size: 13px; }
-    .empty-slot strong { display: block; color: var(--text); font-size: 15px; margin-bottom: 4px; }
-    .cap-preview {
-      position: absolute; bottom: 10px; left: 12px; right: 12px; text-align: center;
-      font-family: "Cormorant Garamond", Georgia, serif; font-style: italic;
-      font-size: 16px; color: rgba(255, 248, 242, 0.92);
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
-    }
-    .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 14px; }
-    .g-item {
-      border-radius: 14px; overflow: hidden; border: 1px solid var(--border);
-      background: rgba(0, 0, 0, 0.22); display: flex; flex-direction: column;
-    }
-    .g-item.is-active { border-color: var(--gold); box-shadow: 0 0 20px rgba(255, 207, 130, 0.22); }
-    .g-item img { width: 100%; height: 150px; object-fit: cover; }
-    .g-meta { padding: 9px 10px; font-size: 11.5px; color: var(--muted); flex: 1; }
-    .badge {
-      display: inline-block; padding: 2px 8px; border-radius: 999px;
-      background: rgba(255, 207, 130, 0.22); color: var(--gold);
-      font-size: 10.5px; font-weight: 600; margin-bottom: 4px;
-    }
-    .g-actions { display: flex; gap: 6px; padding: 0 10px 10px; }
-    .g-actions button { flex: 1; padding: 6px 8px; font-size: 11.5px; }
-    .login-box { max-width: 400px; margin: 72px auto; }
+    input:focus { border-color: rgba(255, 198, 220, 0.65); }
+    .inline-row { display: flex; gap: 8px; align-items: center; }
     .row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-    .note { font-size: 12px; color: var(--muted); margin-top: 10px; line-height: 1.45; }
+    .note { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+    .note code { background: rgba(255, 255, 255, 0.1); padding: 1px 6px; border-radius: 6px; color: var(--gold); }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 500;
+      border: 1px solid var(--border); background: rgba(0, 0, 0, 0.25);
+    }
+    .status-pill.ok { border-color: rgba(120, 235, 180, 0.45); color: var(--ok); }
+    .status-pill.warn { border-color: rgba(255, 200, 120, 0.45); color: var(--gold); }
+    .result-box {
+      margin-top: 14px; padding: 14px; border-radius: 14px;
+      background: rgba(56, 178, 126, 0.12); border: 1px solid rgba(130, 235, 190, 0.34);
+    }
+    .orders-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px;
+      margin-top: 12px;
+    }
+    .o-card {
+      border-radius: 16px; overflow: hidden; border: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.24); display: flex; flex-direction: column;
+    }
+    .o-card img { width: 100%; height: 158px; object-fit: cover; }
+    .o-body { padding: 11px 12px; flex: 1; }
+    .o-slug { font-weight: 600; font-size: 14px; color: var(--gold); }
+    .o-cap { font-size: 12px; color: var(--muted); margin-top: 3px; word-break: break-word; }
+    .o-date { font-size: 11px; color: rgba(255, 232, 242, 0.48); margin-top: 5px; }
+    .o-acts { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 12px; }
+    .o-acts .btn { flex: 1; min-width: 72px; }
+    .login-box { max-width: 410px; margin: 64px auto; }
+    details summary { cursor: pointer; font-size: 13px; color: var(--gold); font-weight: 500; }
     [hidden] { display: none !important; }
     @media (max-width: 760px) {
       .grid-2 { grid-template-columns: 1fr; }
       body { padding: 16px 12px calc(48px + env(safe-area-inset-bottom)); }
       .card { padding: 16px 14px; border-radius: 16px; }
-      input[type="text"], input[type="password"] { font-size: 16px; }
-      .gallery { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+      input[type="text"], input[type="password"], input[type="email"] { font-size: 16px; }
       .nav-links { width: 100%; }
       .nav-links .btn { flex: 1; padding: 8px 10px; font-size: 12.5px; }
     }
@@ -155,7 +155,7 @@
     <header>
       <div class="brand">
         <h1>Vodiy Admin Paneli</h1>
-        <p>Qizning rasmi va vodiy yozuvini boshqarish</p>
+        <p>Har bir mijoz (zakaz) uchun alohida Cloud link (?id=...)</p>
       </div>
       <div class="nav-links">
         <a class="btn" href="index.html">Gul bog‘i</a>
@@ -166,7 +166,7 @@
 
     <div id="flash" class="flash" hidden></div>
 
-    <!-- Login View -->
+    <!-- Local Admin Login -->
     <div id="login-view" class="card login-box">
       <h2>Kirish</h2>
       <form id="login-form">
@@ -178,211 +178,220 @@
       </form>
     </div>
 
-    <!-- Dashboard View -->
+    <!-- Main Dashboard -->
     <div id="dash-view" hidden>
-      <div class="grid-2">
-        <div class="card">
-          <h2>Yangi surat yuklash</h2>
-          <form id="upload-form">
-            <label class="dropzone" id="dropzone">
-              <input id="photo-input" type="file" accept="image/jpeg,image/png,image/webp" required />
-              <div class="dz-title">Suratni shu yerga tashlang yoki tanlang</div>
-              <div class="dz-sub">JPG, PNG yoki WEBP · brauzerda xavfsiz saqlanadi</div>
-              <img id="preview-local" alt="Tanlangan surat" />
-            </label>
-            <label class="field" for="up-caption">Vodiy ostidagi yozuv</label>
-            <input id="up-caption" type="text" maxlength="120" />
-            <div class="row-actions">
-              <button type="submit" class="btn btn-primary">Yuklash va Vodiyda ko‘rsatish</button>
-            </div>
-          </form>
-          <p class="note">Eslatma: GitHub Pages statik bo‘lgani uchun surat shu qurilmadagi brauzer bazasida (IndexedDB) saqlanadi va sahifa yangilansa ham o‘chmaydi.</p>
+      <!-- 1) Supabase Connection Card -->
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+          <h2 style="margin:0">Supabase Cloud ulanishi</h2>
+          <span id="supa-status" class="status-pill warn">Ulanmagan</span>
         </div>
 
-        <div class="card">
-          <h2>Hozir vodiyda ko‘rinayotgan surat</h2>
-          <div class="active-preview" id="active-preview">
-            <div class="empty-slot">
-              <strong>Rasm o‘rni bo‘sh</strong>
-              Chap tomondan istalgan surat yuklang.
+        <details id="supa-cfg-details">
+          <summary>Supabase sozlamalari (URL &amp; Anon Key)</summary>
+          <p class="note">
+            1) <strong>supabase.com</strong> da bepul loyiha yarating → <strong>SQL Editor</strong> da repodagi <code>supabase_setup.sql</code> ni bir marta ishga tushiring.<br />
+            2) <strong>Authentication → Users → Add user</strong> dan o‘zingizga 1 ta admin email + parol yarating.<br />
+            3) <strong>Project Settings → API</strong> dan <code>Project URL</code> va <code>anon public key</code> ni quyiga kiriting <em>(barcha mijoz telefonlarida ishlashi uchun ushbu 2 qiymatni <code>supabase-config.js</code> ga ham yozib qo‘ying — bu kalitlar ommaviy bo‘lsa ham RLS xavfsizligi himoya qiladi)</em>.
+          </p>
+          <div class="grid-2" style="gap:10px;margin-top:8px">
+            <div>
+              <label class="field" for="cfg-url" style="margin-top:4px">Project URL</label>
+              <input id="cfg-url" type="text" placeholder="https://xxxxxx.supabase.co" />
             </div>
-            <div class="cap-preview" id="cap-preview"></div>
+            <div>
+              <label class="field" for="cfg-key" style="margin-top:4px">Anon / Publishable Key</label>
+              <input id="cfg-key" type="password" placeholder="eyJhbGciOi..." />
+            </div>
           </div>
           <div class="row-actions">
-            <a class="btn btn-primary" href="valley.html">Vodiyda ochish</a>
-            <button type="button" id="btn-clear" class="btn" hidden>Bo‘sh qoldirish</button>
+            <button type="button" id="btn-save-cfg" class="btn btn-gold">Ulanishni saqlash</button>
           </div>
-          <form id="caption-form" style="margin-top:14px">
-            <label class="field" for="cap-only">Faqat yozuvni o‘zgartirish</label>
-            <div style="display:flex;gap:8px">
-              <input id="cap-only" type="text" maxlength="120" />
-              <button type="submit" class="btn">Saqlash</button>
+        </details>
+
+        <!-- Supabase Admin Auth (Email + Password) -->
+        <div id="supa-auth-box" hidden style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+          <div id="supa-logged-out">
+            <p class="note" style="margin-top:0">Rasm yuklash/almashtirish uchun Supabase admin hisobingizga kiring:</p>
+            <form id="supa-login-form" class="grid-2" style="gap:10px;align-items:end;margin-top:6px">
+              <div>
+                <label class="field" for="supa-email" style="margin-top:0">Admin Email</label>
+                <input id="supa-email" type="email" placeholder="admin@example.com" required />
+              </div>
+              <div class="inline-row" style="align-items:end">
+                <div style="flex:1">
+                  <label class="field" for="supa-pass" style="margin-top:0">Supabase Parol</label>
+                  <input id="supa-pass" type="password" placeholder="••••••••" required />
+                </div>
+                <button type="submit" class="btn btn-primary" style="height:40px">Kirish</button>
+              </div>
+            </form>
+          </div>
+          <div id="supa-logged-in" hidden style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+            <span class="note" style="margin:0">Cloud admin: <strong id="supa-user-email" style="color:var(--ok)"></strong></span>
+            <button type="button" id="btn-supa-signout" class="btn btn-sm">Cloud’dan chiqish</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2) Create / Update Customer Order Card -->
+      <div class="grid-2">
+        <div class="card">
+          <h2>Yangi zakaz / Rasmni almashtirish</h2>
+          <form id="order-form">
+            <label class="field" for="order-slug" style="margin-top:4px">Mijoz ID (linkda ko‘rinadi: <code>?id=...</code>)</label>
+            <div class="inline-row">
+              <input id="order-slug" type="text" placeholder="masalan: sevara yoki 123" required />
+              <button type="button" id="btn-rand-id" class="btn btn-sm" title="Avtomatik ID yaratish">Tasodifiy</button>
+            </div>
+
+            <label class="dropzone" id="dropzone">
+              <input id="photo-input" type="file" accept="image/jpeg,image/png,image/webp" />
+              <div class="dz-title">Suratni shu yerga tashlang yoki tanlang</div>
+              <div class="dz-sub">JPG, PNG yoki WEBP · avtomatik siqilib Cloud’ga yuklanadi</div>
+              <img id="preview-local" alt="Tanlangan surat" />
+            </label>
+
+            <label class="field" for="order-caption">Vodiy ostidagi yozuv</label>
+            <input id="order-caption" type="text" maxlength="120" value="every light in this valley was waiting for you" />
+
+            <label class="field" for="order-sky">Gul bog‘idagi olovqush osmon yozuvi</label>
+            <input id="order-sky" type="text" maxlength="20" value="for you" placeholder="for you" />
+
+            <div class="row-actions">
+              <button type="submit" id="btn-save-order" class="btn btn-primary">Cloud’ga saqlash va link olish</button>
             </div>
           </form>
+
+          <div id="result-box" class="result-box" hidden>
+            <div style="font-size:13px;font-weight:600;color:var(--ok);margin-bottom:8px">Tayyor! Mijozga yuboriladigan linklar:</div>
+            <label class="field" style="margin-top:4px">To‘liq sayt (gul bog‘idan boshlanadi)</label>
+            <div class="inline-row">
+              <input id="res-full-link" type="text" readonly style="font-size:12.5px" />
+              <button type="button" class="btn btn-sm btn-gold" data-copy="res-full-link">Nusxa</button>
+            </div>
+            <label class="field">To‘g‘ridan-to‘g‘ri vodiy</label>
+            <div class="inline-row">
+              <input id="res-valley-link" type="text" readonly style="font-size:12.5px" />
+              <button type="button" class="btn btn-sm btn-gold" data-copy="res-valley-link">Nusxa</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3) Quick No-Cloud Fallback (Direct Image URL) -->
+        <div class="card">
+          <h2>Tezkor link (Supabase’siz)</h2>
+          <p class="note" style="margin-top:0">
+            Agar Supabase ulamasdan tezkor link kerak bo‘lsa, rasmni <code>imgbb.com</code> yoki <code>postimages.org</code> ga yuklab, to‘g‘ridan-to‘g‘ri havolasini qo‘ying:
+          </p>
+          <label class="field" for="ext-img-url">Rasm URL manzili (<code>https://...</code>)</label>
+          <input id="ext-img-url" type="text" placeholder="https://i.postimg.cc/.../rasm.jpg" />
+          <label class="field" for="ext-cap">Vodiy yozuvi</label>
+          <input id="ext-cap" type="text" maxlength="120" value="every light in this valley was waiting for you" />
+          <div class="row-actions">
+            <button type="button" id="btn-make-ext" class="btn btn-primary">Link yaratish va nusxalash</button>
+          </div>
+          <input id="ext-link-out" type="text" readonly placeholder="Tayyor link shu yerda chiqadi" style="margin-top:10px;font-size:12.5px" />
+
+          <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border)">
+            <p class="note" style="margin-top:0">
+              <strong>Afzalligi:</strong> Supabase ulanganda <strong>bitta sayt minglab zakazlarga</strong> ishlaydi — har bir mijozga <code>?id=sevara</code>, <code>?id=123</code> kabi alohida link berasiz, istalgan vaqtda o‘sha ID ning rasmini almashtirsangiz, uning telefonida ham <strong>avtomatik yangilanadi!</strong>
+            </p>
+          </div>
         </div>
       </div>
 
+      <!-- 4) Orders List -->
       <div class="card">
-        <h2>Hammaga ko‘rinadigan link (Ulashish)</h2>
-        <p class="note" style="margin-top:0;margin-bottom:12px">
-          Yuklangan surat faqat o‘z brauzeringizda emas, balki <strong>boshqa odamning telefonida ham</strong> ko‘rinishi uchun quyidagi ikki usuldan birini ishlating:
-        </p>
-
-        <div class="grid-2" style="gap:14px">
-          <div style="background:rgba(0,0,0,0.2);border:1px solid var(--border);border-radius:14px;padding:14px">
-            <div style="font-weight:600;font-size:13.5px;margin-bottom:6px;color:var(--gold)">1-usul: Doimiy toza link (GitHub ga saqlash)</div>
-            <p class="note" style="margin-top:0">
-              GitHub <em>Personal Access Token</em> (<code>Contents: Read &amp; write</code>) ni bir marta kiritsangiz, faol surat to‘g‘ridan-to‘g‘ri saytga joylanadi va oddiy link hammada bir xil ishlaydi.
-            </p>
-            <label class="field" for="gh-token">GitHub Token (faqat shu brauzerda saqlanadi)</label>
-            <input id="gh-token" type="password" placeholder="github_pat_..." autocomplete="off" />
-            <div class="row-actions">
-              <button type="button" id="btn-gh-publish" class="btn btn-primary">Hammaga saqlash</button>
-              <button type="button" id="btn-gh-clear" class="btn">Hammada bo‘shatish</button>
-            </div>
-            <div id="pub-status" class="note"></div>
-          </div>
-
-          <div style="background:rgba(0,0,0,0.2);border:1px solid var(--border);border-radius:14px;padding:14px">
-            <div style="font-weight:600;font-size:13.5px;margin-bottom:6px;color:#ffd0e0">2-usul: Tokensiz tezkor ulashish linki</div>
-            <p class="note" style="margin-top:0">
-              Rasmni bepul saytga (masalan, <code>postimages.org</code> yoki <code>imgbb.com</code>) yuklab, to‘g‘ridan-to‘g‘ri rasm manzilini (<code>https://...</code>) joylashtiring:
-            </p>
-            <label class="field" for="ext-img-url">Rasm URL manzili</label>
-            <input id="ext-img-url" type="text" placeholder="https://i.postimg.cc/.../rasm.jpg" />
-            <div class="row-actions">
-              <button type="button" id="btn-make-link" class="btn btn-primary">Link yaratish va nusxalash</button>
-            </div>
-            <input id="share-link-out" type="text" readonly placeholder="Tayyor ulashish linki shu yerda chiqadi" style="margin-top:10px;font-size:12.5px" />
-          </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+          <h2 id="orders-title" style="margin:0">Barcha zakazlar (0 ta)</h2>
+          <button type="button" id="btn-refresh-orders" class="btn btn-sm">Yangilash</button>
         </div>
-      </div>
-
-      <div class="card">
-        <h2 id="gallery-title">Yuklangan suratlar (0 ta)</h2>
-        <div id="gallery" class="gallery"></div>
+        <div id="orders-grid" class="orders-grid">
+          <p class="note">Supabase ulangach, barcha mijoz zakazlari shu yerda ko‘rinadi.</p>
+        </div>
       </div>
     </div>
   </div>
 
   <script type="module">
+    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+    import { verifyAdminPassword } from "./static-store.js";
     import {
-      verifyAdminPassword,
-      setSetting,
-      listPortraits,
-      getActivePortrait,
-      addAndActivatePortrait,
-      activatePortrait,
-      clearActivePortrait,
-      deletePortrait,
-    } from "./static-store.js";
+      getSupabaseConfig,
+      saveSupabaseConfig,
+      sanitizeSlug,
+      compressImageToBlob,
+    } from "./supabase-config.js";
 
     const AUTH_KEY = "vodiy_admin_auth";
+    const SITE_BASE = "https://abdurahmonsobirov0011-wq.github.io/gul-bog-vodiy/";
+
     const flashEl = document.getElementById("flash");
     const loginView = document.getElementById("login-view");
     const dashView = document.getElementById("dash-view");
     const btnLogout = document.getElementById("btn-logout");
+    const supaStatus = document.getElementById("supa-status");
+    const supaDetails = document.getElementById("supa-cfg-details");
+    const supaAuthBox = document.getElementById("supa-auth-box");
+    const supaLoggedOut = document.getElementById("supa-logged-out");
+    const supaLoggedIn = document.getElementById("supa-logged-in");
+    const supaUserEmail = document.getElementById("supa-user-email");
+    const cfgUrl = document.getElementById("cfg-url");
+    const cfgKey = document.getElementById("cfg-key");
     const photoInput = document.getElementById("photo-input");
     const previewLocal = document.getElementById("preview-local");
     const dz = document.getElementById("dropzone");
+
+    let sb = null;
+    let currentEditingImageUrl = null;
+    let currentEditingImagePath = null;
 
     function showFlash(msg, isErr = false) {
       flashEl.textContent = msg;
       flashEl.className = "flash" + (isErr ? " err" : "");
       flashEl.hidden = false;
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    async function renderDashboard() {
-      const [active, photos] = await Promise.all([getActivePortrait(), listPortraits()]);
-      document.getElementById("up-caption").value = active.caption;
-      document.getElementById("cap-only").value = active.caption;
-      document.getElementById("cap-preview").textContent = active.caption;
+    function buildLinks(slug) {
+      return {
+        full: `${SITE_BASE}?id=${encodeURIComponent(slug)}`,
+        valley: `${SITE_BASE}valley.html?id=${encodeURIComponent(slug)}`,
+      };
+    }
 
-      const ap = document.getElementById("active-preview");
-      const oldImg = ap.querySelector("img");
-      const empty = ap.querySelector(".empty-slot");
-      if (active.has_photo) {
-        empty.hidden = true;
-        if (oldImg) {
-          oldImg.src = active.url;
-        } else {
-          const im = document.createElement("img");
-          im.src = active.url;
-          im.alt = "Faol surat";
-          ap.insertBefore(im, ap.firstChild);
-        }
-        document.getElementById("btn-clear").hidden = false;
-      } else {
-        if (oldImg) oldImg.remove();
-        empty.hidden = false;
-        document.getElementById("btn-clear").hidden = true;
-      }
-
-      document.getElementById("gallery-title").textContent = `Yuklangan suratlar (${photos.length} ta)`;
-      const gal = document.getElementById("gallery");
-      gal.innerHTML = "";
-      if (!photos.length) {
-        gal.innerHTML = '<p class="note">Hozircha surat yuklanmagan. Yuqoridagi forma orqali qo‘shing.</p>';
-        return;
-      }
-      for (const p of photos) {
-        const card = document.createElement("div");
-        card.className = "g-item" + (p.is_active ? " is-active" : "");
-        const img = document.createElement("img");
-        img.src = p.dataUrl;
-        img.alt = p.original_name;
-        const meta = document.createElement("div");
-        meta.className = "g-meta";
-        meta.innerHTML = `${p.is_active ? '<span class="badge">Faol</span><br/>' : ''}<div style="color:#fff;word-break:break-all"></div><div></div>`;
-        meta.querySelectorAll("div")[0].textContent = p.original_name;
-        meta.querySelectorAll("div")[1].textContent = p.created_at || "";
-
-        const acts = document.createElement("div");
-        acts.className = "g-actions";
-        if (!p.is_active) {
-          const bSel = document.createElement("button");
-          bSel.className = "btn btn-primary";
-          bSel.textContent = "Tanlash";
-          bSel.onclick = async () => {
-            await activatePortrait(p.id);
-            showFlash("Tanlangan surat vodiy sahifasiga qo‘yildi!");
-            renderDashboard();
-          };
-          acts.appendChild(bSel);
-        }
-        const bDel = document.createElement("button");
-        bDel.className = "btn btn-danger";
-        bDel.textContent = "O‘chirish";
-        bDel.onclick = async () => {
-          if (!confirm("Bu suratni o‘chirasizmi?")) return;
-          await deletePortrait(p.id);
-          showFlash("Surat o‘chirildi.");
-          renderDashboard();
-        };
-        acts.appendChild(bDel);
-
-        card.appendChild(img);
-        card.appendChild(meta);
-        card.appendChild(acts);
-        gal.appendChild(card);
+    async function copyText(val) {
+      try {
+        await navigator.clipboard.writeText(val);
+        showFlash("Link nusxalandi!");
+      } catch {
+        showFlash("Linkni belgilab nusxalab oling.");
       }
     }
 
-    function setAuthed(on) {
+    document.querySelectorAll("[data-copy]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const el = document.getElementById(btn.dataset.copy);
+        if (el?.value) copyText(el.value);
+      });
+    });
+
+    // Local admin panel gate (password hidden via SHA-256 hash)
+    function setLocalAuth(on) {
       loginView.hidden = on;
       dashView.hidden = !on;
       btnLogout.hidden = !on;
-      if (on) renderDashboard();
+      if (on) initSupabase();
     }
 
     document.getElementById("login-form").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const pw = document.getElementById("password").value;
-      const ok = await verifyAdminPassword(pw);
+      const ok = await verifyAdminPassword(document.getElementById("password").value);
       if (ok) {
         sessionStorage.setItem(AUTH_KEY, "1");
         flashEl.hidden = true;
-        setAuthed(true);
+        setLocalAuth(true);
       } else {
         showFlash("Parol noto‘g‘ri. Qaytadan urinib ko‘ring.", true);
       }
@@ -390,9 +399,74 @@
 
     btnLogout.addEventListener("click", () => {
       sessionStorage.removeItem(AUTH_KEY);
-      setAuthed(false);
+      setLocalAuth(false);
     });
 
+    // Supabase setup & auth
+    async function initSupabase() {
+      const cfg = getSupabaseConfig();
+      cfgUrl.value = cfg.url;
+      cfgKey.value = cfg.anonKey;
+
+      if (!cfg.configured) {
+        sb = null;
+        supaStatus.textContent = "Ulanmagan";
+        supaStatus.className = "status-pill warn";
+        supaDetails.open = true;
+        supaAuthBox.hidden = true;
+        return;
+      }
+
+      try {
+        sb = createClient(cfg.url, cfg.anonKey);
+        supaStatus.textContent = "Supabase tayyor";
+        supaStatus.className = "status-pill ok";
+        supaAuthBox.hidden = false;
+
+        const { data } = await sb.auth.getSession();
+        syncSupaSession(data?.session || null);
+        await loadOrders();
+      } catch (err) {
+        supaStatus.textContent = "Xatolik";
+        supaStatus.className = "status-pill warn";
+        showFlash("Supabase ulanish xatosi: " + err.message, true);
+      }
+    }
+
+    function syncSupaSession(session) {
+      const authed = Boolean(session?.user);
+      supaLoggedOut.hidden = authed;
+      supaLoggedIn.hidden = !authed;
+      if (authed) {
+        supaUserEmail.textContent = session.user.email || "admin";
+      }
+    }
+
+    document.getElementById("btn-save-cfg").addEventListener("click", () => {
+      saveSupabaseConfig(cfgUrl.value, cfgKey.value);
+      showFlash("Supabase sozlamalari saqlandi!");
+      initSupabase();
+    });
+
+    document.getElementById("supa-login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!sb) return showFlash("Avval Supabase URL va Key ni saqlang.", true);
+      const email = document.getElementById("supa-email").value.trim();
+      const password = document.getElementById("supa-pass").value;
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return showFlash("Cloud kirish xatosi: " + error.message, true);
+      syncSupaSession(data.session);
+      showFlash("Supabase Cloud admin hisobiga kirdingiz!");
+      loadOrders();
+    });
+
+    document.getElementById("btn-supa-signout").addEventListener("click", async () => {
+      if (sb) await sb.auth.signOut();
+      syncSupaSession(null);
+      showFlash("Supabase hisobidan chiqildi.");
+    });
+
+    // Dropzone preview
     const showLocalPreview = (f) => {
       if (!f || !f.type.startsWith("image/")) return;
       previewLocal.src = URL.createObjectURL(f);
@@ -408,163 +482,196 @@
       }
     });
 
-    document.getElementById("upload-form").addEventListener("submit", async (e) => {
+    document.getElementById("btn-rand-id").addEventListener("click", () => {
+      const n = Math.floor(100 + Math.random() * 900);
+      const tag = Math.random().toString(36).slice(2, 5);
+      document.getElementById("order-slug").value = `gul-${n}${tag}`;
+    });
+
+    // Create or update order in Supabase Storage + Postgres
+    document.getElementById("order-form").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const f = photoInput.files[0];
-      if (!f) return showFlash("Iltimos, surat tanlang.", true);
-      await addAndActivatePortrait(f, document.getElementById("up-caption").value);
-      previewLocal.style.display = "none";
-      photoInput.value = "";
-      showFlash("Surat muvaffaqiyatli yuklandi va vodiy sahifasida faollashtirildi!");
-      renderDashboard();
-    });
-
-    document.getElementById("btn-clear").addEventListener("click", async () => {
-      await clearActivePortrait();
-      showFlash("Rasm o‘rni bo‘sh qoldirildi.");
-      renderDashboard();
-    });
-
-    document.getElementById("caption-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const val = document.getElementById("cap-only").value.trim() || "every light in this valley was waiting for you";
-      await setSetting("caption", val);
-      showFlash("Yozuv yangilandi!");
-      renderDashboard();
-    });
-
-    // -----------------------------------------------------------------------
-    // Cross-device sharing tools (GitHub Pages API sync + instant ?img= link)
-    // -----------------------------------------------------------------------
-    const GH_REPO = "abdurahmonsobirov0011-wq/gul-bog-vodiy";
-    const GH_PAGES_URL = "https://abdurahmonsobirov0011-wq.github.io/gul-bog-vodiy/";
-    const GH_TOKEN_KEY = "vodiy_gh_token";
-    const ghTokenInput = document.getElementById("gh-token");
-    const pubStatus = document.getElementById("pub-status");
-    const extImgUrl = document.getElementById("ext-img-url");
-    const shareLinkOut = document.getElementById("share-link-out");
-
-    ghTokenInput.value = localStorage.getItem(GH_TOKEN_KEY) || "";
-    ghTokenInput.addEventListener("change", () => {
-      const val = ghTokenInput.value.trim();
-      if (val) localStorage.setItem(GH_TOKEN_KEY, val);
-      else localStorage.removeItem(GH_TOKEN_KEY);
-    });
-
-    async function ghGetSha(path, token) {
-      const r = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/${path}`, {
-        headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" },
-      });
-      if (r.status === 404) return null;
-      if (!r.ok) throw new Error(`GitHub xato (${r.status})`);
-      const d = await r.json();
-      return d.sha || null;
-    }
-
-    async function ghPutFile(path, base64Content, message, token) {
-      const sha = await ghGetSha(path, token);
-      const body = { message, content: base64Content, branch: "main" };
-      if (sha) body.sha = sha;
-      const r = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/${path}`, {
-        method: "PUT",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          Accept: "application/vnd.github+json",
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(body),
-      });
-      if (!r.ok) {
-        const err = await r.json().catch(() => ({}));
-        throw new Error(err.message || `GitHub PUT xato (${r.status})`);
+      if (!sb) {
+        supaDetails.open = true;
+        return showFlash("Avval Supabase Project URL va Anon Key ni kiriting.", true);
       }
-      return r.json();
-    }
-
-    function utf8ToBase64(str) {
-      const bytes = new TextEncoder().encode(str);
-      let bin = "";
-      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-      return btoa(bin);
-    }
-
-    document.getElementById("btn-gh-publish").addEventListener("click", async () => {
-      const token = ghTokenInput.value.trim();
-      if (!token) return showFlash("Avval GitHub tokenni kiriting.", true);
-      localStorage.setItem(GH_TOKEN_KEY, token);
-
-      const active = await getActivePortrait();
-      if (!active.has_photo || !active.url) {
-        return showFlash("Avval yuqoridan surat yuklang.", true);
+      const { data: sData } = await sb.auth.getSession();
+      if (!sData?.session) {
+        return showFlash("Rasm yuklash uchun avval Supabase Admin Email bilan kiring.", true);
       }
 
-      const btn = document.getElementById("btn-gh-publish");
+      const slug = sanitizeSlug(document.getElementById("order-slug").value);
+      if (!slug) return showFlash("To‘g‘ri mijoz ID kiriting (lotin harf va raqam).", true);
+      document.getElementById("order-slug").value = slug;
+
+      const caption = document.getElementById("order-caption").value.trim() || "every light in this valley was waiting for you";
+      const sky_text = document.getElementById("order-sky").value.trim() || "for you";
+      const file = photoInput.files[0];
+
+      if (!file && !currentEditingImageUrl) {
+        return showFlash("Iltimos, mijoz surati faylini tanlang.", true);
+      }
+
+      const btn = document.getElementById("btn-save-order");
       btn.disabled = true;
-      pubStatus.textContent = "GitHub ga yuklanmoqda...";
+      btn.textContent = "Yuklanmoqda...";
+
       try {
-        // Upload binary image (strip data:image/...;base64, prefix)
-        const mimeMatch = active.url.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/);
-        if (!mimeMatch) throw new Error("Surat formati noto‘g‘ri.");
-        const mime = mimeMatch[1];
-        const b64 = mimeMatch[2];
-        const ext = mime.includes("png") ? "png" : mime.includes("jpeg") ? "jpg" : "webp";
-        const filePath = `shared_portrait.${ext}`;
+        const cfg = getSupabaseConfig();
+        let image_url = currentEditingImageUrl;
+        let image_path = currentEditingImagePath;
 
-        await ghPutFile(filePath, b64, "Update shared valley portrait", token);
+        if (file) {
+          const { blob, ext, mime } = await compressImageToBlob(file);
+          const filePath = `${slug}_${Date.now()}.${ext}`;
+          const { error: upErr } = await sb.storage
+            .from(cfg.bucket)
+            .upload(filePath, blob, { contentType: mime, upsert: true });
+          if (upErr) throw upErr;
 
-        const manifest = {
-          has_photo: true,
-          url: `./${filePath}?v=${Date.now()}`,
-          caption: active.caption,
-          updated_at: new Date().toISOString(),
-        };
-        await ghPutFile("portrait.json", utf8ToBase64(JSON.stringify(manifest, null, 2)), "Update portrait manifest", token);
+          const { data: pub } = sb.storage.from(cfg.bucket).getPublicUrl(filePath);
+          image_url = pub.publicUrl;
+          // Remove previous file for clean storage if replacing
+          if (image_path && image_path !== filePath) {
+            await sb.storage.from(cfg.bucket).remove([image_path]).catch(() => {});
+          }
+          image_path = filePath;
+        }
 
-        shareLinkOut.value = GH_PAGES_URL;
-        try { await navigator.clipboard.writeText(GH_PAGES_URL); } catch {}
-        pubStatus.textContent = "Saqlandi! ~30 soniyadan keyin barcha telefonlarda ko‘rinadi.";
-        showFlash("Surat GitHub ga saqlandi! Endi oddiy link hammada ishlaydi.");
+        const { error: dbErr } = await sb
+          .from("orders")
+          .upsert(
+            { slug, image_url, image_path, caption, sky_text },
+            { onConflict: "slug" }
+          );
+        if (dbErr) throw dbErr;
+
+        const links = buildLinks(slug);
+        document.getElementById("res-full-link").value = links.full;
+        document.getElementById("res-valley-link").value = links.valley;
+        document.getElementById("result-box").hidden = false;
+
+        photoInput.value = "";
+        previewLocal.style.display = "none";
+        currentEditingImageUrl = null;
+        currentEditingImagePath = null;
+
+        showFlash(`"${slug}" zakazi Cloud’ga saqlandi! Link tayyor.`);
+        await loadOrders();
       } catch (err) {
-        pubStatus.textContent = "";
-        showFlash("Xatolik: " + err.message, true);
+        showFlash("Saqlashda xatolik: " + (err.message || err), true);
       } finally {
         btn.disabled = false;
+        btn.textContent = "Cloud’ga saqlash va link olish";
       }
     });
 
-    document.getElementById("btn-gh-clear").addEventListener("click", async () => {
-      const token = ghTokenInput.value.trim();
-      if (!token) return showFlash("Avval GitHub tokenni kiriting.", true);
-      localStorage.setItem(GH_TOKEN_KEY, token);
-      try {
-        const cap = document.getElementById("cap-only").value.trim() || "every light in this valley was waiting for you";
-        const manifest = { has_photo: false, url: null, caption: cap, updated_at: new Date().toISOString() };
-        await ghPutFile("portrait.json", utf8ToBase64(JSON.stringify(manifest, null, 2)), "Clear shared valley portrait", token);
-        pubStatus.textContent = "Barcha foydalanuvchilar uchun bo‘sh qoldirildi.";
-        showFlash("Umumiy saytda rasm o‘rni bo‘shatildi!");
-      } catch (err) {
-        showFlash("Xatolik: " + err.message, true);
+    // Load all orders table
+    async function loadOrders() {
+      const grid = document.getElementById("orders-grid");
+      if (!sb) return;
+      const { data, error } = await sb
+        .from("orders")
+        .select("*")
+        .order("updated_at", { ascending: false });
+      if (error) {
+        grid.innerHTML = `<p class="note">Ro‘yxatni o‘qib bo‘lmadi: ${error.message}</p>`;
+        return;
       }
-    });
+      const list = data || [];
+      document.getElementById("orders-title").textContent = `Barcha zakazlar (${list.length} ta)`;
+      grid.innerHTML = "";
+      if (!list.length) {
+        grid.innerHTML = '<p class="note">Hozircha zakazlar yo‘q. Yuqoridan birinchi mijoz linkini yarating!</p>';
+        return;
+      }
 
-    document.getElementById("btn-make-link").addEventListener("click", async () => {
-      const url = extImgUrl.value.trim();
+      const cfg = getSupabaseConfig();
+      for (const o of list) {
+        const links = buildLinks(o.slug);
+        const card = document.createElement("div");
+        card.className = "o-card";
+
+        const img = document.createElement("img");
+        img.src = o.image_url;
+        img.alt = o.slug;
+
+        const body = document.createElement("div");
+        body.className = "o-body";
+        const sl = document.createElement("div");
+        sl.className = "o-slug";
+        sl.textContent = `?id=${o.slug}`;
+        const cap = document.createElement("div");
+        cap.className = "o-cap";
+        cap.textContent = o.caption || "";
+        const dt = document.createElement("div");
+        dt.className = "o-date";
+        dt.textContent = new Date(o.updated_at).toLocaleString("uz-UZ");
+        body.append(sl, cap, dt);
+
+        const acts = document.createElement("div");
+        acts.className = "o-acts";
+
+        const bCopy = document.createElement("button");
+        bCopy.className = "btn btn-sm btn-gold";
+        bCopy.textContent = "Link";
+        bCopy.onclick = () => copyText(links.full);
+
+        const bOpen = document.createElement("a");
+        bOpen.className = "btn btn-sm";
+        bOpen.href = links.valley;
+        bOpen.target = "_blank";
+        bOpen.textContent = "Ochish";
+
+        const bEdit = document.createElement("button");
+        bEdit.className = "btn btn-sm btn-primary";
+        bEdit.textContent = "Almashtirish";
+        bEdit.onclick = () => {
+          document.getElementById("order-slug").value = o.slug;
+          document.getElementById("order-caption").value = o.caption || "";
+          document.getElementById("order-sky").value = o.sky_text || "for you";
+          currentEditingImageUrl = o.image_url;
+          currentEditingImagePath = o.image_path;
+          previewLocal.src = o.image_url;
+          previewLocal.style.display = "block";
+          showFlash(`"${o.slug}" tahrirlash uchun yuklandi — yangi rasm tanlab saqlang!`);
+        };
+
+        const bDel = document.createElement("button");
+        bDel.className = "btn btn-sm btn-danger";
+        bDel.textContent = "O‘chirish";
+        bDel.onclick = async () => {
+          if (!confirm(`"${o.slug}" zakazini o‘chirasizmi?`)) return;
+          if (o.image_path) {
+            await sb.storage.from(cfg.bucket).remove([o.image_path]).catch(() => {});
+          }
+          const { error: delErr } = await sb.from("orders").delete().eq("id", o.id);
+          if (delErr) return showFlash("O‘chirish xatosi: " + delErr.message, true);
+          showFlash(`"${o.slug}" o‘chirildi.`);
+          loadOrders();
+        };
+
+        acts.append(bCopy, bOpen, bEdit, bDel);
+        card.append(img, body, acts);
+        grid.appendChild(card);
+      }
+    }
+
+    document.getElementById("btn-refresh-orders").addEventListener("click", loadOrders);
+
+    // Quick no-cloud URL link generator fallback
+    document.getElementById("btn-make-ext").addEventListener("click", async () => {
+      const url = document.getElementById("ext-img-url").value.trim();
       if (!/^https?:\/\//i.test(url)) {
-        return showFlash("To‘liq rasm linkini kiriting (https://... bilan boshlansin).", true);
+        return showFlash("To‘liq rasm URL manzilini kiriting (https://...).", true);
       }
-      const cap = document.getElementById("cap-only").value.trim() || "every light in this valley was waiting for you";
-      const link = `${GH_PAGES_URL}?img=${encodeURIComponent(url)}&cap=${encodeURIComponent(cap)}`;
-      shareLinkOut.value = link;
-      try {
-        await navigator.clipboard.writeText(link);
-        showFlash("Tayyor ulashish linki nusxalandi! Endi kimga yuborsangiz ham rasm ko‘rinadi.");
-      } catch {
-        shareLinkOut.select();
-        showFlash("Link tayyor — pastdagi maydondan nusxalab oling.");
-      }
+      const cap = document.getElementById("ext-cap").value.trim() || "every light in this valley was waiting for you";
+      const link = `${SITE_BASE}?img=${encodeURIComponent(url)}&cap=${encodeURIComponent(cap)}`;
+      document.getElementById("ext-link-out").value = link;
+      copyText(link);
     });
 
-    setAuthed(sessionStorage.getItem(AUTH_KEY) === "1");
+    setLocalAuth(sessionStorage.getItem(AUTH_KEY) === "1");
   </script>
 </body>
 </html>
