@@ -1,0 +1,14 @@
+# SQLite local database files
+data/*.sqlite
+data/*.sqlite-wal
+data/*.sqlite-shm
+
+# User uploaded portraits (keep .htaccess security rule)
+uploads/*
+!uploads/.htaccess
+
+# OS & temporary files
+.DS_Store
+Thumbs.db
+*.log
+*.tmp

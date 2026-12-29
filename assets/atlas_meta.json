@@ -1,0 +1,118 @@
+{
+  "grid": 4,
+  "cell": 512,
+  "slots": [
+    {
+      "index": 0,
+      "name": "rose_crimson",
+      "col": 0,
+      "row": 0,
+      "anchor": "center"
+    },
+    {
+      "index": 1,
+      "name": "peony_pink",
+      "col": 1,
+      "row": 0,
+      "anchor": "center"
+    },
+    {
+      "index": 2,
+      "name": "ranunculus_peach",
+      "col": 2,
+      "row": 0,
+      "anchor": "center"
+    },
+    {
+      "index": 3,
+      "name": "marigold_orange",
+      "col": 3,
+      "row": 0,
+      "anchor": "center"
+    },
+    {
+      "index": 4,
+      "name": "cosmos_magenta",
+      "col": 0,
+      "row": 1,
+      "anchor": "bottom"
+    },
+    {
+      "index": 5,
+      "name": "tulip_coral",
+      "col": 1,
+      "row": 1,
+      "anchor": "bottom"
+    },
+    {
+      "index": 6,
+      "name": "lotus_blue",
+      "col": 2,
+      "row": 1,
+      "anchor": "center"
+    },
+    {
+      "index": 7,
+      "name": "jasmine_white",
+      "col": 3,
+      "row": 1,
+      "anchor": "bottom"
+    },
+    {
+      "index": 8,
+      "name": "lavender_purple",
+      "col": 0,
+      "row": 2,
+      "anchor": "bottom"
+    },
+    {
+      "index": 9,
+      "name": "fern_frond",
+      "col": 1,
+      "row": 2,
+      "anchor": "bottom"
+    },
+    {
+      "index": 10,
+      "name": "lotus_pink",
+      "col": 2,
+      "row": 2,
+      "anchor": "center"
+    },
+    {
+      "index": 11,
+      "name": "daisy_yellow",
+      "col": 3,
+      "row": 2,
+      "anchor": "bottom"
+    },
+    {
+      "index": 12,
+      "name": "poppy_coral",
+      "col": 0,
+      "row": 3,
+      "anchor": "bottom"
+    },
+    {
+      "index": 13,
+      "name": "cornflower_blue",
+      "col": 1,
+      "row": 3,
+      "anchor": "bottom"
+    },
+    {
+      "index": 14,
+      "name": "meadow_white",
+      "col": 2,
+      "row": 3,
+      "anchor": "bottom"
+    },
+    {
+      "index": 15,
+      "name": "peony_fuchsia",
+      "col": 3,
+      "row": 3,
+      "anchor": "center"
+    }
+  ]
+}

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mening Bog‘im — Interaktiv 3D Gul Bog‘i</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&family=Great+Vibes&family=Inter:wght@400;500;600&family=Space+Mono:wght@400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+  <audio id="bg-audio" src="./assets/garden_audio.mp3" loop preload="auto"></audio>
+
+  <!-- Loading Veil -->
+  <div id="loader" class="loader">
+    <div class="loader-inner">
+      <div class="loader-bloom"></div>
+      <p class="loader-text">bog‘ ochilmoqda...</p>
+    </div>
+  </div>
+
+  <!-- Minimal Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-title">Mening Bog‘im</span>
+      <span class="brand-sub">so‘nmaydigan gullar</span>
+    </div>
+
+    <div id="sky-clock" class="sky-clock" aria-live="polite">
+      <span id="clock-time">18:40</span>
+      <span class="clock-icon" aria-hidden="true">
+        <svg id="icon-sun" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"></circle>
+          <path d="M12 2.5v2.3M12 19.2v2.3M2.5 12h2.3M19.2 12h2.3M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"></path>
+        </svg>
+        <svg id="icon-moon" viewBox="0 0 24 24" width="13" height="13" fill="currentColor" style="display:none">
+          <path d="M20.2 14.7A8.5 8.5 0 0 1 9.3 3.8a8.5 8.5 0 1 0 10.9 10.9z"></path>
+        </svg>
+      </span>
+    </div>
+
+    <div class="top-right-actions">
+      <a href="valley.php" class="top-chip next-btn" title="Keyingi sahifaga o‘tish — Tog‘li vodiy">
+        <span>Keyingisi</span>
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12h14"></path>
+          <path d="M13 5l7 7-7 7"></path>
+        </svg>
+      </a>
+      <button id="btn-toggle-panel" class="top-chip" title="Boshqaruv panelini yashirish/ko‘rsatish">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+          <line x1="4" y1="7" x2="20" y2="7"></line>
+          <line x1="4" y1="12" x2="20" y2="12"></line>
+          <line x1="4" y1="17" x2="20" y2="17"></line>
+        </svg>
+        <span>Panel</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Plant Mode Species Picker (appears when Ekish is active) -->
+  <div id="plant-bar" class="plant-bar" hidden>
+    <span class="plant-label">Bosib gul eking:</span>
+    <div id="species-list" class="species-list">
+      <button type="button" class="sp-btn active" data-slot="-1">Aralash</button>
+      <button type="button" class="sp-btn" data-slot="0">Atirgul</button>
+      <button type="button" class="sp-btn" data-slot="1">Pion</button>
+      <button type="button" class="sp-btn" data-slot="2">Ranunkulus</button>
+      <button type="button" class="sp-btn" data-slot="3">Baxmalgul</button>
+      <button type="button" class="sp-btn" data-slot="5">Lola</button>
+      <button type="button" class="sp-btn" data-slot="6">Ko‘k lotus</button>
+      <button type="button" class="sp-btn" data-slot="8">Lavanda</button>
+      <button type="button" class="sp-btn" data-slot="7">Yasmin</button>
+    </div>
+    <button type="button" id="btn-undo-plant" class="sp-undo" title="Oxirgi ekilgan gulni o‘chirish">Bekor (<span id="planted-count">0</span>)</button>
+  </div>
+
+  <!-- Sky Message Editor Popover -->
+  <form id="msg-modal" class="msg-modal" hidden>
+    <label for="msg-input">Osmondagi olovqush yozuvi</label>
+    <div class="msg-row">
+      <input id="msg-input" type="text" maxlength="20" value="for you" placeholder="for you" />
+      <button type="submit">Yozish</button>
+    </div>
+    <div class="msg-presets">
+      <button type="button" data-msg="for you">for you</button>
+      <button type="button" data-msg="siz uchun">siz uchun</button>
+      <button type="button" data-msg="love">love</button>
+    </div>
+  </form>
+
+  <!-- Floating Mini Hint -->
+  <div id="controls-hint" class="controls-hint">
+    Sichqoncha: aylantirish · G‘ildirak: yaqinlashish · WASD / strelka: yurish
+  </div>
+
+  <!-- Main Interactive Control Dock -->
+  <section id="control-dock" class="control-dock" aria-label="Bog‘ boshqaruvi">
+    <!-- Row 1: Time of Day -->
+    <div class="dock-group time-group">
+      <div class="preset-row">
+        <button type="button" class="pill-btn active" data-tod="0.06">Oltin</button>
+        <button type="button" class="pill-btn" data-tod="0.38">Botish</button>
+        <button type="button" class="pill-btn" data-tod="0.62">Shom</button>
+        <button type="button" class="pill-btn" data-tod="0.96">Tun</button>
+      </div>
+      <div class="slider-row">
+        <input id="time-slider" type="range" min="0" max="1000" value="60" aria-label="Kun vaqti" />
+      </div>
+    </div>
+
+    <div class="dock-sep"></div>
+
+    <!-- Row 2: Wind slider -->
+    <div class="dock-group wind-group">
+      <span class="mini-label">Shamol</span>
+      <input id="wind-slider" type="range" min="0" max="200" value="100" aria-label="Shamol kuchi" />
+    </div>
+
+    <div class="dock-sep"></div>
+
+    <!-- Row 3: Action buttons -->
+    <div class="dock-actions">
+      <button type="button" id="btn-fireflies" class="act-btn" title="Olovqushlar va yurakchalarni yoqish/o‘chirish">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
+          <path d="M12 2l2.1 5.9L20 10l-5.9 2.1L12 18l-2.1-5.9L4 10l5.9-2.1L12 2z"></path>
+        </svg>
+        <span>Olovqush</span>
+      </button>
+
+      <button type="button" id="btn-text" class="act-btn" title="Osmondagi yozuvni o‘zgartirish">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h9"></path>
+          <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+        </svg>
+        <span>Yozuv</span>
+      </button>
+
+      <button type="button" id="btn-plant" class="act-btn" title="Bog‘ga bosib yangi gul eking">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 21V9"></path>
+          <path d="M12 12c-3 0-5.5-2.2-5.5-5 3 0 5.5 2.2 5.5 5z"></path>
+          <path d="M12 14c3 0 5.5-2.2 5.5-5-3 0-5.5 2.2-5.5 5z"></path>
+        </svg>
+        <span>Ekish</span>
+      </button>
+
+      <button type="button" id="btn-tour" class="act-btn" title="Ixtiyoriy avtomatik sayohat">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
+          <path d="M7 5.2v13.6a.8.8 0 0 0 1.2.7l11-6.8a.8.8 0 0 0 0-1.4l-11-6.8A.8.8 0 0 0 7 5.2z"></path>
+        </svg>
+        <span>Sayohat</span>
+      </button>
+
+      <button type="button" id="btn-music" class="act-btn" title="Musiqani yoqish/o‘chirish (M)" aria-label="Musiqa">
+        <svg id="svg-sound-on" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg id="svg-sound-off" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+        <span>Musiqa</span>
+      </button>
+
+      <button type="button" id="btn-reset" class="act-btn icon-only" title="Boshlang‘ich nuqtaga qaytish" aria-label="Boshlang‘ich nuqtaga qaytish">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+          <path d="M3 3v5h5"></path>
+        </svg>
+      </button>
+    </div>
+  </section>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>

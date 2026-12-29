@@ -1,0 +1,2 @@
+# Never allow direct web download of the SQLite database
+Require all denied
