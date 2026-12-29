@@ -1590,13 +1590,28 @@ btnDive.addEventListener("click", () => {
 
 btnReveal.addEventListener("click", () => {
   if (!hasPortrait) {
-    window.location.href = "admin.php";
+    if (window.VALLEY_STATIC) {
+      document.getElementById("static-photo-input")?.click();
+    } else {
+      window.location.href = "admin.php";
+    }
     return;
   }
   if (dived) startSmoothDive(false);
   revealProgress = 0.0;
   revealTarget = 1.0;
 });
+
+// Support instant client-side photo preview on static GitHub Pages (`valley.html`)
+const staticPhotoInput = document.getElementById("static-photo-input");
+if (staticPhotoInput) {
+  staticPhotoInput.addEventListener("change", () => {
+    const file = staticPhotoInput.files?.[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    loadActivePortrait({ has_photo: true, url, caption: captionEl.textContent });
+  });
+}
 
 btnTour.addEventListener("click", () => {
   tourOn = !tourOn;
@@ -1729,12 +1744,14 @@ function renderFrame() {
 // Boot
 // ---------------------------------------------------------------------------
 if (window.VALLEY_INIT) loadActivePortrait(window.VALLEY_INIT);
-fetch("./api/portrait.php", { cache: "no-store" })
-  .then((r) => (r.ok ? r.json() : null))
-  .then((data) => {
-    if (data && data.url !== window.VALLEY_INIT?.url) loadActivePortrait(data);
-  })
-  .catch(() => {});
+if (!window.VALLEY_STATIC) {
+  fetch("./api/portrait.php", { cache: "no-store" })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((data) => {
+      if (data && data.url !== window.VALLEY_INIT?.url) loadActivePortrait(data);
+    })
+    .catch(() => {});
+}
 
 applyTod(tod);
 loaderEl.classList.add("hidden");

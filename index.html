@@ -50,7 +50,7 @@
     </div>
 
     <div class="top-right-actions">
-      <a href="valley.php" class="top-chip next-btn" title="Keyingi sahifaga o‘tish — Tog‘li vodiy">
+      <a id="next-page-link" href="valley.php" class="top-chip next-btn" title="Keyingi sahifaga o‘tish — Tog‘li vodiy">
         <span>Keyingisi</span>
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
           <path d="M5 12h14"></path>
@@ -185,6 +185,12 @@
     </div>
   </section>
 
+  <script>
+    if (location.hostname.endsWith("github.io")) {
+      const next = document.getElementById("next-page-link");
+      if (next) next.href = "valley.html";
+    }
+  </script>
   <script type="module" src="main.js"></script>
 </body>
 </html>
