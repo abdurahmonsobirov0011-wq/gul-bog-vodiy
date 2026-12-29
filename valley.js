@@ -113,7 +113,8 @@ renderer.localClippingEnabled = true;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color("#6b3f5b");
 
-const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.12, 340);
+const initialAspect = window.innerWidth / window.innerHeight;
+const camera = new THREE.PerspectiveCamera(initialAspect < 1 ? 60 : 46, initialAspect, 0.12, 340);
 camera.position.copy(HOME_POS);
 
 const controls = new OrbitControls(camera, canvas);
@@ -1660,6 +1661,7 @@ startAudio();
 
 window.addEventListener("resize", () => {
   camera.aspect = window.innerWidth / window.innerHeight;
+  camera.fov = camera.aspect < 1 ? 60 : 46;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
 });

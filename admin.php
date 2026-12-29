@@ -142,7 +142,7 @@ $token = csrf_token();
 <html lang="uz">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Admin Panel — Vodiy Suratlari</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -220,7 +220,15 @@ $token = csrf_token();
       background: rgba(220, 72, 96, 0.2); color: #ffd9df;
     }
     .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; }
-    @media (max-width: 760px) { .grid-2 { grid-template-columns: 1fr; } }
+    @media (max-width: 760px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      body { padding: 16px 12px calc(48px + env(safe-area-inset-bottom)); }
+      .card { padding: 16px 14px; border-radius: 16px; }
+      input[type="text"], input[type="password"] { font-size: 16px; }
+      .gallery { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+      .nav-links { width: 100%; }
+      .nav-links .btn { flex: 1; padding: 8px 10px; font-size: 12.5px; }
+    }
 
     .dropzone {
       border: 1.5px dashed rgba(255, 200, 224, 0.45);

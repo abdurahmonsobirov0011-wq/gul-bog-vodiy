@@ -138,9 +138,10 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color("#e8b88c");
 
+const initialAspect = window.innerWidth / window.innerHeight;
 const camera = new THREE.PerspectiveCamera(
-  48,
-  window.innerWidth / window.innerHeight,
+  initialAspect < 1 ? 62 : 48,
+  initialAspect,
   0.08,
   260
 );
@@ -1385,6 +1386,7 @@ window.addEventListener("resize", () => {
   const w = window.innerWidth;
   const h = window.innerHeight;
   camera.aspect = w / h;
+  camera.fov = camera.aspect < 1 ? 62 : 48;
   camera.updateProjectionMatrix();
   renderer.setSize(w, h);
   composer.setSize(w, h);
