@@ -223,6 +223,42 @@
       </div>
 
       <div class="card">
+        <h2>Hammaga ko‘rinadigan link (Ulashish)</h2>
+        <p class="note" style="margin-top:0;margin-bottom:12px">
+          Yuklangan surat faqat o‘z brauzeringizda emas, balki <strong>boshqa odamning telefonida ham</strong> ko‘rinishi uchun quyidagi ikki usuldan birini ishlating:
+        </p>
+
+        <div class="grid-2" style="gap:14px">
+          <div style="background:rgba(0,0,0,0.2);border:1px solid var(--border);border-radius:14px;padding:14px">
+            <div style="font-weight:600;font-size:13.5px;margin-bottom:6px;color:var(--gold)">1-usul: Doimiy toza link (GitHub ga saqlash)</div>
+            <p class="note" style="margin-top:0">
+              GitHub <em>Personal Access Token</em> (<code>Contents: Read &amp; write</code>) ni bir marta kiritsangiz, faol surat to‘g‘ridan-to‘g‘ri saytga joylanadi va oddiy link hammada bir xil ishlaydi.
+            </p>
+            <label class="field" for="gh-token">GitHub Token (faqat shu brauzerda saqlanadi)</label>
+            <input id="gh-token" type="password" placeholder="github_pat_..." autocomplete="off" />
+            <div class="row-actions">
+              <button type="button" id="btn-gh-publish" class="btn btn-primary">Hammaga saqlash</button>
+              <button type="button" id="btn-gh-clear" class="btn">Hammada bo‘shatish</button>
+            </div>
+            <div id="pub-status" class="note"></div>
+          </div>
+
+          <div style="background:rgba(0,0,0,0.2);border:1px solid var(--border);border-radius:14px;padding:14px">
+            <div style="font-weight:600;font-size:13.5px;margin-bottom:6px;color:#ffd0e0">2-usul: Tokensiz tezkor ulashish linki</div>
+            <p class="note" style="margin-top:0">
+              Rasmni bepul saytga (masalan, <code>postimages.org</code> yoki <code>imgbb.com</code>) yuklab, to‘g‘ridan-to‘g‘ri rasm manzilini (<code>https://...</code>) joylashtiring:
+            </p>
+            <label class="field" for="ext-img-url">Rasm URL manzili</label>
+            <input id="ext-img-url" type="text" placeholder="https://i.postimg.cc/.../rasm.jpg" />
+            <div class="row-actions">
+              <button type="button" id="btn-make-link" class="btn btn-primary">Link yaratish va nusxalash</button>
+            </div>
+            <input id="share-link-out" type="text" readonly placeholder="Tayyor ulashish linki shu yerda chiqadi" style="margin-top:10px;font-size:12.5px" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
         <h2 id="gallery-title">Yuklangan suratlar (0 ta)</h2>
         <div id="gallery" class="gallery"></div>
       </div>
@@ -395,6 +431,137 @@
       await setSetting("caption", val);
       showFlash("Yozuv yangilandi!");
       renderDashboard();
+    });
+
+    // -----------------------------------------------------------------------
+    // Cross-device sharing tools (GitHub Pages API sync + instant ?img= link)
+    // -----------------------------------------------------------------------
+    const GH_REPO = "abdurahmonsobirov0011-wq/gul-bog-vodiy";
+    const GH_PAGES_URL = "https://abdurahmonsobirov0011-wq.github.io/gul-bog-vodiy/";
+    const GH_TOKEN_KEY = "vodiy_gh_token";
+    const ghTokenInput = document.getElementById("gh-token");
+    const pubStatus = document.getElementById("pub-status");
+    const extImgUrl = document.getElementById("ext-img-url");
+    const shareLinkOut = document.getElementById("share-link-out");
+
+    ghTokenInput.value = localStorage.getItem(GH_TOKEN_KEY) || "";
+    ghTokenInput.addEventListener("change", () => {
+      const val = ghTokenInput.value.trim();
+      if (val) localStorage.setItem(GH_TOKEN_KEY, val);
+      else localStorage.removeItem(GH_TOKEN_KEY);
+    });
+
+    async function ghGetSha(path, token) {
+      const r = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/${path}`, {
+        headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" },
+      });
+      if (r.status === 404) return null;
+      if (!r.ok) throw new Error(`GitHub xato (${r.status})`);
+      const d = await r.json();
+      return d.sha || null;
+    }
+
+    async function ghPutFile(path, base64Content, message, token) {
+      const sha = await ghGetSha(path, token);
+      const body = { message, content: base64Content, branch: "main" };
+      if (sha) body.sha = sha;
+      const r = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/${path}`, {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: "application/vnd.github+json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(body),
+      });
+      if (!r.ok) {
+        const err = await r.json().catch(() => ({}));
+        throw new Error(err.message || `GitHub PUT xato (${r.status})`);
+      }
+      return r.json();
+    }
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    document.getElementById("btn-gh-publish").addEventListener("click", async () => {
+      const token = ghTokenInput.value.trim();
+      if (!token) return showFlash("Avval GitHub tokenni kiriting.", true);
+      localStorage.setItem(GH_TOKEN_KEY, token);
+
+      const active = await getActivePortrait();
+      if (!active.has_photo || !active.url) {
+        return showFlash("Avval yuqoridan surat yuklang.", true);
+      }
+
+      const btn = document.getElementById("btn-gh-publish");
+      btn.disabled = true;
+      pubStatus.textContent = "GitHub ga yuklanmoqda...";
+      try {
+        // Upload binary image (strip data:image/...;base64, prefix)
+        const mimeMatch = active.url.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/);
+        if (!mimeMatch) throw new Error("Surat formati noto‘g‘ri.");
+        const mime = mimeMatch[1];
+        const b64 = mimeMatch[2];
+        const ext = mime.includes("png") ? "png" : mime.includes("jpeg") ? "jpg" : "webp";
+        const filePath = `shared_portrait.${ext}`;
+
+        await ghPutFile(filePath, b64, "Update shared valley portrait", token);
+
+        const manifest = {
+          has_photo: true,
+          url: `./${filePath}?v=${Date.now()}`,
+          caption: active.caption,
+          updated_at: new Date().toISOString(),
+        };
+        await ghPutFile("portrait.json", utf8ToBase64(JSON.stringify(manifest, null, 2)), "Update portrait manifest", token);
+
+        shareLinkOut.value = GH_PAGES_URL;
+        try { await navigator.clipboard.writeText(GH_PAGES_URL); } catch {}
+        pubStatus.textContent = "Saqlandi! ~30 soniyadan keyin barcha telefonlarda ko‘rinadi.";
+        showFlash("Surat GitHub ga saqlandi! Endi oddiy link hammada ishlaydi.");
+      } catch (err) {
+        pubStatus.textContent = "";
+        showFlash("Xatolik: " + err.message, true);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById("btn-gh-clear").addEventListener("click", async () => {
+      const token = ghTokenInput.value.trim();
+      if (!token) return showFlash("Avval GitHub tokenni kiriting.", true);
+      localStorage.setItem(GH_TOKEN_KEY, token);
+      try {
+        const cap = document.getElementById("cap-only").value.trim() || "every light in this valley was waiting for you";
+        const manifest = { has_photo: false, url: null, caption: cap, updated_at: new Date().toISOString() };
+        await ghPutFile("portrait.json", utf8ToBase64(JSON.stringify(manifest, null, 2)), "Clear shared valley portrait", token);
+        pubStatus.textContent = "Barcha foydalanuvchilar uchun bo‘sh qoldirildi.";
+        showFlash("Umumiy saytda rasm o‘rni bo‘shatildi!");
+      } catch (err) {
+        showFlash("Xatolik: " + err.message, true);
+      }
+    });
+
+    document.getElementById("btn-make-link").addEventListener("click", async () => {
+      const url = extImgUrl.value.trim();
+      if (!/^https?:\/\//i.test(url)) {
+        return showFlash("To‘liq rasm linkini kiriting (https://... bilan boshlansin).", true);
+      }
+      const cap = document.getElementById("cap-only").value.trim() || "every light in this valley was waiting for you";
+      const link = `${GH_PAGES_URL}?img=${encodeURIComponent(url)}&cap=${encodeURIComponent(cap)}`;
+      shareLinkOut.value = link;
+      try {
+        await navigator.clipboard.writeText(link);
+        showFlash("Tayyor ulashish linki nusxalandi! Endi kimga yuborsangiz ham rasm ko‘rinadi.");
+      } catch {
+        shareLinkOut.select();
+        showFlash("Link tayyor — pastdagi maydondan nusxalab oling.");
+      }
     });
 
     setAuthed(sessionStorage.getItem(AUTH_KEY) === "1");

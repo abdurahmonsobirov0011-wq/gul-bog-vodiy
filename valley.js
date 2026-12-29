@@ -1453,17 +1453,30 @@ function loadActivePortrait(data) {
     return;
   }
   emptyBadge.hidden = true;
-  new THREE.TextureLoader().load(data.url, (tex) => {
-    tex.colorSpace = THREE.SRGBColorSpace;
-    const img = tex.image;
-    const aspect = img && img.height ? img.width / img.height : 1.0;
-    portraitPlane.scale.set(aspect >= 1 ? Math.min(aspect, 1.45) : aspect, 1.0, 1.0);
-    portraitUniforms.uPortraitTex.value = tex;
-    portraitUniforms.uHasPortrait.value = 1.0;
-    hasPortrait = true;
-    revealProgress = 0.0;
-    revealTarget = 1.0;
-  });
+  const tl = new THREE.TextureLoader();
+  tl.setCrossOrigin("anonymous");
+  tl.load(
+    data.url,
+    (tex) => {
+      tex.colorSpace = THREE.SRGBColorSpace;
+      const img = tex.image;
+      const aspect = img && img.height ? img.width / img.height : 1.0;
+      portraitPlane.scale.set(aspect >= 1 ? Math.min(aspect, 1.45) : aspect, 1.0, 1.0);
+      portraitUniforms.uPortraitTex.value = tex;
+      portraitUniforms.uHasPortrait.value = 1.0;
+      hasPortrait = true;
+      revealProgress = 0.0;
+      revealTarget = 1.0;
+    },
+    undefined,
+    () => {
+      // Fallback cleanly if external image URL blocks CORS or fails to load
+      hasPortrait = false;
+      portraitUniforms.uHasPortrait.value = 0.0;
+      portraitUniforms.uPortraitAlpha.value = 0.0;
+      emptyBadge.hidden = dived;
+    }
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -1730,13 +1743,50 @@ function renderFrame() {
 // ---------------------------------------------------------------------------
 if (window.VALLEY_INIT) loadActivePortrait(window.VALLEY_INIT);
 if (window.VALLEY_STATIC) {
-  // Load saved portrait & caption from IndexedDB (survives page refresh on GitHub Pages!)
-  import("./static-store.js")
-    .then((mod) => mod.getActivePortrait())
-    .then((data) => {
-      if (data) loadActivePortrait(data);
-    })
-    .catch(() => {});
+  (async () => {
+    const params = new URLSearchParams(location.search);
+    const urlImg = params.get("img");
+    const urlCap = params.get("cap");
+
+    // 1) Instant share link: ?img=https://...&cap=...
+    if (urlImg && /^https?:\/\//i.test(urlImg)) {
+      loadActivePortrait({
+        has_photo: true,
+        url: urlImg,
+        caption: urlCap || window.VALLEY_INIT?.caption,
+      });
+      return;
+    }
+
+    // 2) Permanent published portrait from repo (./portrait.json — works on every phone!)
+    try {
+      const res = await fetch(`./portrait.json?t=${Date.now()}`, { cache: "no-store" });
+      if (res.ok) {
+        const pub = await res.json();
+        if (pub && pub.has_photo && pub.url) {
+          loadActivePortrait({
+            has_photo: true,
+            url: pub.url,
+            caption: urlCap || pub.caption || window.VALLEY_INIT?.caption,
+          });
+          return;
+        }
+        if (pub && pub.caption && !urlCap) {
+          captionEl.textContent = pub.caption;
+        }
+      }
+    } catch {}
+
+    // 3) Local browser preview fallback (IndexedDB from admin.html)
+    try {
+      const mod = await import("./static-store.js");
+      const local = await mod.getActivePortrait();
+      if (local) {
+        if (urlCap) local.caption = urlCap;
+        loadActivePortrait(local);
+      }
+    } catch {}
+  })();
 } else {
   fetch("./api/portrait.php", { cache: "no-store" })
     .then((r) => (r.ok ? r.json() : null))

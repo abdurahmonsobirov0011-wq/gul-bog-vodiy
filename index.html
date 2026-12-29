@@ -202,10 +202,12 @@
   </section>
 
   <script>
-    if (location.hostname.endsWith("github.io")) {
+    (function () {
       const next = document.getElementById("next-page-link");
-      if (next) next.href = "valley.html";
-    }
+      if (!next) return;
+      const base = location.hostname.endsWith("github.io") ? "valley.html" : "valley.php";
+      next.href = base + (location.search || "");
+    })();
   </script>
   <script type="module" src="main.js"></script>
 </body>
