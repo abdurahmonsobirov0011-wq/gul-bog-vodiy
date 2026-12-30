@@ -2,8 +2,8 @@
 // NEVER put your service_role / secret key here.
 // You can either fill these two strings below OR paste them once inside admin.html.
 export const SUPABASE_DEFAULTS = {
-  url: "",      // e.g. "https://xxxxxxxxxxxx.supabase.co"
-  anonKey: "",  // e.g. "eyJhbGciOi..." or "sb_publishable_..."
+  url: "https://iixqcalnawfglfepdpko.supabase.co",
+  anonKey: "sb_publishable_Ln45Jw5R4LfePLTALwQR0A_en3h1bJp",
   bucket: "portraits",
 };
 
@@ -36,13 +36,11 @@ export async function fetchOrderBySlug(slug) {
   if (!cfg.configured || !slug) return null;
   try {
     const endpoint = `${cfg.url}/rest/v1/orders?slug=eq.${encodeURIComponent(slug)}&select=slug,image_url,caption,sky_text,updated_at&limit=1`;
-    const res = await fetch(endpoint, {
-      headers: {
-        apikey: cfg.anonKey,
-        Authorization: `Bearer ${cfg.anonKey}`,
-      },
-      cache: "no-store",
-    });
+    const headers = { apikey: cfg.anonKey };
+    if (cfg.anonKey.startsWith("eyJ")) {
+      headers.Authorization = `Bearer ${cfg.anonKey}`;
+    }
+    const res = await fetch(endpoint, { headers, cache: "no-store" });
     if (!res.ok) return null;
     const rows = await res.json();
     return Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
